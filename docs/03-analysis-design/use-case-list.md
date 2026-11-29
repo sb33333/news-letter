@@ -3,7 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 중 초안
 - 기준일: 2026-11-29
-- 관련 문서: `DevLetter_requirements_specification_20261128.md`
+- 관련 문서: `docs/02-requirements/requirements-specification.md`, `docs/03-analysis-design/actor-definition.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
 

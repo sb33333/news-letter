@@ -1,0 +1,25 @@
+# DevLetter
+
+개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 및 커뮤니티 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하고, 회원에게 뉴스레터, 스크랩, 댓글 기능을 제공합니다.
+
+## 문서
+
+| 디렉터리 | 내용 |
+|---|---|
+| [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
+| [`docs/02-requirements/`](docs/02-requirements/) | [요구사항 정의서](docs/02-requirements/requirements-specification.md) |
+| [`docs/03-analysis-design/`](docs/03-analysis-design/) | [액터 정의서](docs/03-analysis-design/actor-definition.md), [유스케이스 목록서](docs/03-analysis-design/use-case-list.md) |
+| [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
+| [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |
+| [`docs/06-deployment/`](docs/06-deployment/) | 배포·운영 산출물 (예정) |
+
+문서 배치 규칙은 [디렉터리 구조](docs/01-planning/directory-structure.md)를 따릅니다.
+
+## 소스 코드
+
+`src/` — 애플리케이션 소스 코드 (Java / Spring Boot, 예정)
+
+## 개발 방법
+
+- 개발 방법론: Agile 기반 반복적 개발
+- 기술 스택: Java, Spring Boot, Spring Security, JPA, Docker, GitHub Actions (세부 버전은 설계 단계에서 확정)
