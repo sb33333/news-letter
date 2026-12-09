@@ -16,7 +16,10 @@ DevLetter/
 │   │
 │   ├── 03-analysis-design/
 │   │   ├── actor-definition.md
-│   │   └── use-case-list.md
+│   │   ├── use-case-list.md
+│   │   ├── use-case-specification.md
+│   │   ├── deferred-features-use-case.md
+│   │   └── requirements_compare.md
 │   │
 │   ├── 04-implementation/
 │   ├── 05-testing/
@@ -31,7 +34,7 @@ DevLetter/
 | `README.md` | 저장소 소개, 문서 목록, 빌드·실행 방법을 안내하는 진입 문서 |
 | `docs/01-planning/` | 프로젝트 개요, 목표 및 범위, 구조·규칙 등 기획 단계 산출물 |
 | `docs/02-requirements/` | 기능·비기능 요구사항 정의서 |
-| `docs/03-analysis-design/` | 액터 정의서, 유스케이스 목록, 상세 유스케이스 명세, 도메인·데이터 모델 등 분석 및 설계 산출물 |
+| `docs/03-analysis-design/` | 액터 정의서, 유스케이스 목록, 상세 유스케이스 명세, MVP 제외 기능 유스케이스, 문서 불일치 검토 매트릭스, 도메인·데이터 모델 등 분석 및 설계 산출물 |
 | `docs/04-implementation/` | 구현 단계 산출물(아키텍처, API 명세, 기술 결정 기록 등) |
 | `docs/05-testing/` | 테스트 계획, 테스트 케이스, 테스트 결과 |
 | `docs/06-deployment/` | 배포·운영 문서 |

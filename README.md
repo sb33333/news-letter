@@ -1,6 +1,6 @@
 # DevLetter
 
-개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 및 커뮤니티 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하고, 회원에게 뉴스레터, 스크랩, 댓글 기능을 제공합니다.
+개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하고, 회원에게 뉴스레터와 스크랩 기능을 제공합니다. 댓글 등 커뮤니티 기능은 MVP 이후 확장 대상입니다.
 
 ## 문서
 
@@ -8,7 +8,7 @@
 |---|---|
 | [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
 | [`docs/02-requirements/`](docs/02-requirements/) | [요구사항 정의서](docs/02-requirements/requirements-specification.md) |
-| [`docs/03-analysis-design/`](docs/03-analysis-design/) | [액터 정의서](docs/03-analysis-design/actor-definition.md), [유스케이스 목록서](docs/03-analysis-design/use-case-list.md) |
+| [`docs/03-analysis-design/`](docs/03-analysis-design/) | [액터 정의서](docs/03-analysis-design/actor-definition.md), [유스케이스 목록서](docs/03-analysis-design/use-case-list.md), [유스케이스 상세 명세서](docs/03-analysis-design/use-case-specification.md), [MVP 제외 기능 유스케이스](docs/03-analysis-design/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/03-analysis-design/requirements_compare.md) |
 | [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
 | [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |
 | [`docs/06-deployment/`](docs/06-deployment/) | 배포·운영 산출물 (예정) |
