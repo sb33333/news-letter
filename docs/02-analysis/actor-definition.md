@@ -2,9 +2,9 @@
 (Actor Definition)
 
 - 문서 단계: 시스템 분석 및 설계
-- 문서 상태: 검토 완료 (2026-12-09, requirements_compare.md RV-001 ~ RV-019 반영)
+- 문서 상태: 검토 완료 (2026-12-09, requirements-comparison.md RV-001 ~ RV-019 반영)
 - 기준일: 2026-12-09
-- 관련 문서: `docs/03-analysis-design/use-case-list.md`, `docs/02-requirements/requirements-specification.md`
+- 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/requirements-specification.md`
 - 액터 ID 형식: `ACT-{번호}` (유스케이스 목록서의 액터 체계를 그대로 사용한다.)
 
 ## 1. 액터 목록
@@ -185,7 +185,7 @@
 
 본 문서는 다음 문서를 기준으로 작성한다.
 
-- 요구사항 정의서: `docs/02-requirements/requirements-specification.md`
+- 요구사항 정의서: `docs/02-analysis/requirements-specification.md`
   - 뉴스: FR-NEWS-001 ~ FR-NEWS-004
   - 회원 및 인증: FR-MEMBER-001 ~ FR-MEMBER-003, FR-AUTH-001 ~ FR-AUTH-003
   - 스크랩: FR-SCRAP-001 ~ FR-SCRAP-003
@@ -195,6 +195,6 @@
   - 댓글: FR-COMMENT-001 ~ FR-COMMENT-005 (향후 개선, MVP 제외)
   - 관리자: FR-ADMIN-001 ~ FR-ADMIN-003
   - 비기능: NFR-SEC-001
-- 유스케이스 목록서: `docs/03-analysis-design/use-case-list.md` (ACT-001 ~ ACT-007, UC-NEWS-001 ~ UC-ADMIN-001)
-- 유스케이스 상세 명세서: `docs/03-analysis-design/use-case-specification.md`, `docs/03-analysis-design/deferred-features-use-case.md`
-- 문서 불일치 검토 매트릭스: `docs/03-analysis-design/requirements_compare.md`
+- 유스케이스 목록서: `docs/02-analysis/use-case-list.md` (ACT-001 ~ ACT-007, UC-NEWS-001 ~ UC-ADMIN-001)
+- 유스케이스 상세 명세서: `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`
+- 문서 불일치 검토 매트릭스: `docs/02-analysis/requirements-comparison.md`

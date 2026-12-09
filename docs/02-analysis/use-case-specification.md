@@ -1316,5 +1316,5 @@
 
 ## 9. 검토 사항
 * 댓글 기능은 MVP에서 제외한다.
-* 댓글 유스케이스(UC-COMMENT-001 ~ UC-COMMENT-006)의 상세 명세는 `docs/03-analysis-design/deferred-features-use-case.md`에서 관리한다.
-* 문서 불일치 검토 결과는 `docs/03-analysis-design/requirements_compare.md`(RV-001 ~ RV-019)를 기준으로 반영하였다.
+* 댓글 유스케이스(UC-COMMENT-001 ~ UC-COMMENT-006)의 상세 명세는 `docs/02-analysis/deferred-features-use-case.md`에서 관리한다.
+* 문서 불일치 검토 결과는 `docs/02-analysis/requirements-comparison.md`(RV-001 ~ RV-019)를 기준으로 반영하였다.

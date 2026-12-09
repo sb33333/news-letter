@@ -7,8 +7,8 @@
 | 디렉터리 | 내용 |
 |---|---|
 | [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
-| [`docs/02-requirements/`](docs/02-requirements/) | [요구사항 정의서](docs/02-requirements/requirements-specification.md) |
-| [`docs/03-analysis-design/`](docs/03-analysis-design/) | [액터 정의서](docs/03-analysis-design/actor-definition.md), [유스케이스 목록서](docs/03-analysis-design/use-case-list.md), [유스케이스 상세 명세서](docs/03-analysis-design/use-case-specification.md), [MVP 제외 기능 유스케이스](docs/03-analysis-design/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/03-analysis-design/requirements_compare.md) |
+| [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [MVP 제외 기능 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
+| [`docs/03-design/`](docs/03-design/) | [아키텍처](docs/03-design/architecture.md), [데이터베이스 설계서](docs/03-design/database-design.md), [API 명세서](docs/03-design/api-specification.md), [클래스 설계서](docs/03-design/class-design.md) (작성 예정) |
 | [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
 | [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |
 | [`docs/06-deployment/`](docs/06-deployment/) | 배포·운영 산출물 (예정) |

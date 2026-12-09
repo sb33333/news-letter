@@ -1,9 +1,9 @@
 # DevLetter 요구사항 도출서
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-09, requirements_compare.md RV-001 ~ RV-019 반영)
+- 문서 상태: 검토 완료 (2026-12-09, requirements-comparison.md RV-001 ~ RV-019 반영)
 - 기준일: 2026-12-09
-- 관련 문서: `docs/02-requirements/requirements-specification.md`, `docs/03-analysis-design/actor-definition.md`, `docs/03-analysis-design/use-case-specification.md`, `docs/03-analysis-design/deferred-features-use-case.md`, `docs/03-analysis-design/requirements_compare.md`
+- 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
 
@@ -170,7 +170,7 @@
 
 ## 5. 검토 결과 반영 및 설계 단계 확인 사항
 
-`docs/03-analysis-design/requirements_compare.md`의 검토 매트릭스(RV-001 ~ RV-019)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
+`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-019)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
 
 | 구분 | 내용 | 상태 | 관련 요구사항 또는 유스케이스 |
 |---|---|---|---|
@@ -200,7 +200,7 @@
 
 요구사항과 유스케이스 목록을 기준으로 다음 산출물을 작성한다.
 
-1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/03-analysis-design/use-case-specification.md`, MVP 제외 기능은 `docs/03-analysis-design/deferred-features-use-case.md`)
+1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/02-analysis/use-case-specification.md`, MVP 제외 기능은 `docs/02-analysis/deferred-features-use-case.md`)
 2. **요구사항 추적 매트릭스(RTM)**: 기능 요구사항, 유스케이스, 향후 설계 요소 및 테스트 케이스 간의 추적 관계를 관리한다. (작성 예정)
 3. **도메인 모델 및 데이터 모델**: 상세 유스케이스에서 도출된 핵심 개념과 데이터 관계를 정리한다. (작성 예정)
 
