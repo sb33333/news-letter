@@ -1,7 +1,7 @@
 # DevLetter 액터 정의서
 (Actor Definition)
 
-- 문서 단계: 시스템 분석 및 설계
+- 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-09, requirements-comparison.md RV-001 ~ RV-019 반영)
 - 기준일: 2026-12-09
 - 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/requirements-specification.md`
@@ -33,6 +33,7 @@
   - 공개 뉴스 목록 조회 (UC-NEWS-001)
   - 뉴스 상세 조회 (UC-NEWS-002)
   - 뉴스 목록 필터 적용 (UC-NEWS-003)
+  - 뉴스 주제 목록 조회 (UC-TOPIC-001)
   - 댓글 조회 (UC-COMMENT-001) — 향후 개선, MVP 제외
   - 회원가입 (UC-MEMBER-001)
   - 일반 회원 로그인 (UC-AUTH-001)
@@ -51,6 +52,7 @@
   - 공개 뉴스 목록 조회 (UC-NEWS-001)
   - 뉴스 상세 조회 (UC-NEWS-002)
   - 뉴스 목록 필터 적용 (UC-NEWS-003)
+  - 뉴스 주제 목록 조회 (UC-TOPIC-001)
   - 댓글 조회 (UC-COMMENT-001) — 향후 개선, MVP 제외
   - 댓글 등록·수정·삭제 — 본인이 작성한 댓글에 한한다 (UC-COMMENT-002 ~ UC-COMMENT-004) — 향후 개선, MVP 제외
   - 스크랩 등록·취소, 스크랩 목록 조회 (UC-SCRAP-001 ~ UC-SCRAP-003)
@@ -76,6 +78,7 @@
   - 뉴스 상세 조회 — 관리 목적으로 비공개 뉴스 포함 (UC-NEWS-002)
   - 뉴스 관리 대상 목록 조회 (UC-NEWS-004)
   - 뉴스 공개 상태 수정 (UC-NEWS-005)
+  - 뉴스 주제 목록 조회 (UC-TOPIC-001)
   - RSS 출처 등록·목록 조회·활성화/비활성화·삭제·수정 (UC-RSS-001 ~ UC-RSS-004, UC-RSS-008)
   - 댓글 조회 (UC-COMMENT-001) — 향후 개선, MVP 제외
   - 댓글 공개 상태 변경 (UC-COMMENT-005) — 향후 개선, MVP 제외
@@ -195,6 +198,6 @@
   - 댓글: FR-COMMENT-001 ~ FR-COMMENT-005 (향후 개선, MVP 제외)
   - 관리자: FR-ADMIN-001 ~ FR-ADMIN-003
   - 비기능: NFR-SEC-001
-- 유스케이스 목록서: `docs/02-analysis/use-case-list.md` (ACT-001 ~ ACT-007, UC-NEWS-001 ~ UC-ADMIN-001)
+- 유스케이스 목록서: `docs/02-analysis/use-case-list.md` (ACT-001 ~ ACT-007, UC-NEWS-001 ~ UC-ADMIN-001, UC-TOPIC-001)
 - 유스케이스 상세 명세서: `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`
 - 문서 불일치 검토 매트릭스: `docs/02-analysis/requirements-comparison.md`

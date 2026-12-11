@@ -1,11 +1,15 @@
 # 유스케이스 상세 명세서 (MVP에서 제외)
 
-- 향후 도입할 기능 관련 유스케이스 명세를 정의한다.
+- 문서 단계: 요구사항 분석
+- 문서 상태: 검토 완료 (RV-001 ~ RV-019 반영)
 - 기준 버전: 2026-12-09
+- 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
+
+향후 도입할 기능 관련 유스케이스 명세를 정의한다. 장 번호는 본 문서 기준으로 부여한다.
 
 ---
 
-## 7. 댓글 (COMMENT)
+## 1. 댓글 (COMMENT)
 
 ### UC-COMMENT-001. 댓글 조회
 * **유스케이스 ID**: UC-COMMENT-001
