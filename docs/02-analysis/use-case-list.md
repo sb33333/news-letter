@@ -3,6 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-09, requirements-comparison.md RV-001 ~ RV-019 반영)
 - 기준일: 2026-12-09
+- 최근 변경: 2026-12-14 회원 탈퇴 시 회원 정보 물리 삭제(Hard Delete) 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -61,7 +62,7 @@
 |---|---|---|---|
 | UC-MEMBER-001 | 회원가입 | 비회원 | 필수 정보를 입력하고 회원 가입한다. |
 | UC-MEMBER-002 | 비밀번호 변경 | 일반 회원 | 자신의 비밀번호를 변경한다. |
-| UC-MEMBER-003 | 회원 탈퇴 | 일반 회원 | 회원은 본인 확인 후 회원 탈퇴를 진행하며, 회원 정보와 스크랩 데이터를 삭제한다. |
+| UC-MEMBER-003 | 회원 탈퇴 | 일반 회원 | 회원은 본인 확인 후 회원 탈퇴를 진행하며, 회원 정보와 스크랩 데이터를 물리 삭제한다. |
 
 ### 3.3 인증
 
@@ -137,7 +138,7 @@
 | UC-NEWS-005 | FR-NEWS-004 | 뉴스 공개 상태 관리 |
 | UC-MEMBER-001 | FR-MEMBER-001 | 일반 회원 가입 |
 | UC-MEMBER-002 | FR-MEMBER-002 | 회원 비밀번호 변경 |
-| UC-MEMBER-003 | FR-MEMBER-003 | 회원 탈퇴 및 회원·스크랩 데이터 처리 |
+| UC-MEMBER-003 | FR-MEMBER-003 | 회원 탈퇴 및 회원 정보·스크랩 물리 삭제 |
 | UC-AUTH-001 | FR-AUTH-001 | 일반 회원 로그인 |
 | UC-AUTH-002 | FR-AUTH-003 | 관리자 2단계 로그인 |
 | UC-AUTH-003 | FR-AUTH-002 | 로그아웃 |
@@ -184,7 +185,7 @@
 | 액터 모델 | 비회원·일반 회원·콘텐츠 관리자·인프라 관리자로 단일화하고, '인증되지 않은 사용자'는 비로그인 상태 조건으로 처리 | 결정 완료 (RV-001) | ACT-001 ~ ACT-004, UC-AUTH-001 |
 | 관리자 권한 | 콘텐츠 관리자와 인프라 관리자 역할을 분리하고, RSS 출처 관리는 콘텐츠 관리자 전용, RSS 수집 현황 조회는 인프라 관리자 전용으로 한정 | 결정 완료 (RV-002) | FR-ADMIN-002, UC-RSS-001 ~ UC-RSS-004, UC-RSS-007 ~ UC-RSS-008 |
 | 관리자 인증 | 인증 코드 3분 유효, 30초 재발송 제한, 10분 내 5회 발급 제한, 재발급 시 이전 코드 무효화, 1회성 검증 | 결정 완료 (RV-003) | FR-AUTH-003, UC-AUTH-002 |
-| 회원 탈퇴 | 개인정보 파기·비식별화, 스크랩 물리 삭제, 댓글 유지('탈퇴한 회원'), 동일 이메일 즉시 재가입 허용 | 결정 완료 (RV-004) | FR-MEMBER-003, UC-MEMBER-003 |
+| 회원 탈퇴 | 회원 정보 물리 삭제(Hard Delete), 스크랩 물리 삭제, 댓글 유지('탈퇴한 회원'), 동일 이메일 즉시 재가입 허용 | 결정 완료 (RV-004, 2026-12-14 물리 삭제로 정정) | FR-MEMBER-003, UC-MEMBER-003 |
 | 뉴스 상세 | 비공개·삭제 뉴스는 일반 사용자 차단, 콘텐츠 관리자는 관리 목적 조회 허용 | 결정 완료 (RV-005) | FR-NEWS-002, FR-NEWS-004, UC-NEWS-002, UC-SCRAP-003 |
 | 필터 | 필터 상태는 클라이언트(Local Storage/Query Parameter)에서 관리하고, 서버는 파라미터 유효성 검증 및 예외 반환만 담당 | 결정 완료 (RV-006) | FR-NEWS-003, UC-NEWS-003 |
 | RSS 수집 | 전체 출처 공통 단일 주기, 원문 URL 스킴·호스트 소문자화 및 트래킹 파라미터 제거 후 중복 판별 | 결정 완료 (RV-007) | FR-RSS-001 ~ FR-RSS-002, UC-RSS-005 ~ UC-RSS-006 |
