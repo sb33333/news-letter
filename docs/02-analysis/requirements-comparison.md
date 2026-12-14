@@ -4,7 +4,7 @@
 
 * **문서 상태**: 검토 완료 (25건 중 24건 결정 완료, RV-023은 별도 검토 예정)
 
-* **기준일**: 2026-12-09 (최근 변경: 2026-12-14)
+* **기준일**: 2026-12-14 (최근 변경: 2026-12-14, 회원 정보 물리 삭제 및 회원 식별 키 대원칙·RV-020 ~ RV-025 반영)
 
 * **관련 문서**: 요구사항 정의서(`FR-*`), 상세 유스케이스 명세서(`UC-*`), 액터 정의서(`ACT-*`)
 
@@ -43,7 +43,7 @@
 ## 3. 검토 완료 요약
 
 * 총 25건의 문서 불일치 및 미확정 정책 안건 중 24건에 대한 결정이 완료되었습니다(의사결정 진행률 96.0%). 회원 정보 삭제와 세션·토큰 무효화의 정합(RV-023)은 별도 검토 예정입니다.
-* 확정된 결정 내용은 **요구사항 정의서(`FR-*`)**, **상세 유스케이스 명세서(`UC-*`)**, **액터 정의서(`ACT-*`)**, **시스템 아키텍처(`architecture.md`)** 및 데이터 모델(ERD)·API 명세서에 일괄 반영합니다.
+* 확정된 결정 내용은 **요구사항 정의서(`FR-*`)**, **상세 유스케이스 명세서(`UC-*`)**, **액터 정의서(`ACT-*`)**, **시스템 아키텍처(`docs/03-design/architecture.md`)** 및 데이터 모델(ERD)·API 명세서에 일괄 반영합니다.
 
 ## 4. 회원 정보 물리 삭제 반영 정합 확인
 
@@ -56,7 +56,7 @@
 | 스크랩 | `requirements-specification.md` FR-MEMBER-003·FR-SCRAP-001, `use-case-specification.md` UC-MEMBER-003·UC-SCRAP-001 | 스크랩은 회원 ID와 뉴스 ID 복합 유니크이며 회원 탈퇴 시 물리 삭제로 이미 결정되어 있어 연쇄 삭제 대상이 명확하다. 동일 이메일 재가입 시 새 회원 ID가 발급되므로 유니크 제약 충돌도 없다(RV-017). |
 | 수신 거부 토큰 | `use-case-specification.md` UC-LETTER-002 예외 흐름 2 | '수신 거부 토큰이 존재하지 않는 회원을 참조하는 경우'를 이미 예외 처리하고 있어, 탈퇴 후 만료 전에 남은 메일의 수신 거부 링크를 눌러도 유효하지 않은 요청 오류로 처리된다. |
 | '탈퇴 상태' 전제 문구 | `use-case-specification.md` UC-LETTER-001 기본 흐름 1 | 기본 흐름 1단계가 '탈퇴 상태가 아닌 회원들의 뉴스레터 수신 희망 여부를 조회한다'로 회원 상태(탈퇴) 전제를 갖고 있어 '뉴스레터 수신을 희망하는 회원을 조회한다'로 수정했다. |
-| 뉴스레터 수신 여부의 저장 위치 | `requirements-specification.md` FR-MEMBER-001·FR-MEMBER-003, `use-case-specification.md` UC-MEMBER-001, `architecture.md` NewsLetter 모듈 소유 데이터 | 수신 여부가 '회원 정보에 저장되는 값'(FR-MEMBER-003 삭제 목록)과 'NewsLetter 모듈 소유 `Subscription`' 양쪽에 적혀 있어 저장 주체가 둘로 갈라져 있었다. 회원 식별 키 대원칙(5.1절)과 RV-021 결정에 맞춰 NewsLetter 모듈의 `Subscription` 단일 저장으로 정리하고, 회원 정보 삭제 목록에서는 빼고 공개 인터페이스 호출로 삭제하도록 고쳤다. |
+| 뉴스레터 수신 여부의 저장 위치 | `requirements-specification.md` FR-MEMBER-001·FR-MEMBER-003, `use-case-specification.md` UC-MEMBER-001, `docs/03-design/architecture.md` NewsLetter 모듈 소유 데이터 | 수신 여부가 '회원 정보에 저장되는 값'(FR-MEMBER-003 삭제 목록)과 'NewsLetter 모듈 소유 `Subscription`' 양쪽에 적혀 있어 저장 주체가 둘로 갈라져 있었다. 회원 식별 키 대원칙(5.1절)과 RV-021 결정에 맞춰 NewsLetter 모듈의 `Subscription` 단일 저장으로 정리하고, 회원 정보 삭제 목록에서는 빼고 공개 인터페이스 호출로 삭제하도록 고쳤다. |
 
 ## 5. 회원 정보 물리 삭제 반영 신규 검토 안건 (RV-020 ~ RV-025)
 
@@ -71,8 +71,8 @@
 
 | 항목 | 확정 내용 | 반영 위치 |
 |---|---|---|
-| 다른 모듈의 회원 참조 | 회원 식별 키 값만 스냅샷으로 보관하고, 필요한 회원 정보(이메일 등)는 User 모듈의 공개 인터페이스로 조회한다. | `architecture.md` 모듈 설계 특이사항 7항, `requirements-specification.md` 1.2절·FR-MEMBER-001·FR-SCRAP-001·FR-LETTER-001, `actor-definition.md` 4장 11항 |
-| 회원 삭제 시 연쇄 정리 | DB 외래키 `CASCADE`를 쓰지 않고, 호출 방향을 User → News, User → NewsLetter로 두어 소유 모듈의 공개 인터페이스 호출로 삭제를 위임한다. | `architecture.md` 모듈 설계 특이사항 8항, `requirements-specification.md` FR-MEMBER-003, `use-case-specification.md` UC-MEMBER-003 |
+| 다른 모듈의 회원 참조 | 회원 식별 키 값만 스냅샷으로 보관하고, 필요한 회원 정보(이메일 등)는 User 모듈의 공개 인터페이스로 조회한다. | `docs/03-design/architecture.md` 모듈 설계 특이사항 7항, `requirements-specification.md` 1.2절·FR-MEMBER-001·FR-SCRAP-001·FR-LETTER-001, `actor-definition.md` 4장 11항 |
+| 회원 삭제 시 연쇄 정리 | DB 외래키 `CASCADE`를 쓰지 않고, 호출 방향을 User → News, User → NewsLetter로 두어 소유 모듈의 공개 인터페이스 호출로 삭제를 위임한다. | `docs/03-design/architecture.md` 모듈 설계 특이사항 8항, `requirements-specification.md` FR-MEMBER-003, `use-case-specification.md` UC-MEMBER-003 |
 | 로그 | 회원 이메일 등 개인정보 대신 회원 고유 식별 키를 기록한다. | `requirements-specification.md` NFR-SEC-002, `actor-definition.md` 4장 12항·5장 8항 |
 
 ### 5.2 결정 완료 안건
@@ -81,7 +81,7 @@
 |---|---|---|---|---|
 | **RV-020** | 뉴스레터 발송 이력(`NewsLetterLog`) 처리 | 발송 이력에는 회원 식별 키만 저장하고 이메일 주소 등 개인정보는 저장하지 않는다. 발송에 필요한 회원 이메일은 발송 시점에 User 모듈의 공개 인터페이스로 조회한다. 회원 정보가 물리 삭제되어도 해당 회원의 발송 이력은 유지되며, 이력 자체에 개인정보가 남지 않는다. | 결정 | `FR-LETTER-001`, `UC-LETTER-001`, `FR-MEMBER-003` |
 | **RV-021** | 뉴스레터 수신 설정(`Subscription`) 처리 | 회원 탈퇴 시 해당 회원 식별 키의 수신 설정(`Subscription`)을 함께 삭제한다. 뉴스레터 수신 여부는 회원 정보에 두지 않고 NewsLetter 모듈 소유의 `Subscription`에 회원 식별 키와 함께 저장하며, 회원 현황의 수신 여부도 공개 인터페이스로 조회한다. | 결정 | `FR-MEMBER-001`, `FR-MEMBER-003`, `FR-LETTER-002`, `FR-ADMIN-003`, `UC-MEMBER-003`, `UC-LETTER-002` |
-| **RV-022** | 모듈 경계를 넘는 연쇄 삭제 방식 | DB 외래키 `ON DELETE CASCADE`가 아니라 데이터를 소유한 모듈의 공개 인터페이스를 호출해 삭제를 위임한다. 회원 탈퇴 시 User 모듈이 News 모듈(`Scrap`)과 NewsLetter 모듈(`Subscription`)의 삭제 기능을 호출하며, 같은 원리로 스크랩 삭제도 `UC-MEMBER-003`·`FR-MEMBER-003`·`architecture.md`에 일관되게 반영했다. | 결정 | `FR-MEMBER-003`, `UC-MEMBER-003`, `architecture.md` 모듈 설계 특이사항 7·8항 |
+| **RV-022** | 모듈 경계를 넘는 연쇄 삭제 방식 | DB 외래키 `ON DELETE CASCADE`가 아니라 데이터를 소유한 모듈의 공개 인터페이스를 호출해 삭제를 위임한다. 회원 탈퇴 시 User 모듈이 News 모듈(`Scrap`)과 NewsLetter 모듈(`Subscription`)의 삭제 기능을 호출하며, 같은 원리로 스크랩 삭제도 `UC-MEMBER-003`·`FR-MEMBER-003`·`docs/03-design/architecture.md`에 일관되게 반영했다. | 결정 | `FR-MEMBER-003`, `UC-MEMBER-003`, `docs/03-design/architecture.md` 모듈 설계 특이사항 7·8항 |
 | **RV-024** | 회원 현황 '계정 상태' 값 집합 | 회원 정보에 '계정 상태' 속성이 없으므로 `FR-ADMIN-003`·`UC-ADMIN-001`·유스케이스 목록서·액터 정의서에서 회원의 계정 상태 항목과 계정 상태 필터를 모두 제거했다. 회원 현황은 회원 ID, 마스킹된 이메일, 뉴스레터 수신 여부, 가입일만 노출하고 이메일로 필터링한다. | 결정 | `FR-ADMIN-003`, `UC-ADMIN-001` |
 | **RV-025** | 운영·감사 로그에 남는 회원 개인정보 범위 | 운영 로그·관리자 작업 이력·감사 이력에는 회원 이메일 등 개인정보 대신 회원 고유 식별 키를 기록한다. 이를 비기능 요구사항 `NFR-SEC-002`(로그의 회원 개인정보 최소화)로 새로 정의하고, 액터 정의서의 관리자 작업 이력 규칙에도 반영했다. 로그 보관 기간·접근 통제 값은 운영 단계에서 정한다. | 결정 | `NFR-SEC-002`, `actor-definition.md` 5장 8항 |
 

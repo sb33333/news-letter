@@ -1,8 +1,8 @@
-# DevLetter 요구사항 도출서
+# DevLetter 요구사항 도출서 (유스케이스 목록서)
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-14, requirements-comparison.md RV-001 ~ RV-025 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-09
+- 기준일: 2026-12-14
 - 최근 변경: 2026-12-14 회원 정보 물리 삭제(Hard Delete)와 회원 식별 키 대원칙·RV-020 ~ RV-025 결정 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
@@ -204,7 +204,7 @@
 | 회원 정보와 회원 식별 키 | 다른 모듈의 정보에는 회원 식별 키만 스냅샷으로 저장하고, 회원 삭제 시 외래키 `CASCADE` 삭제 없이 소유 모듈 공개 인터페이스로 정리 | 결정 완료 (2026-12-14 대원칙, RV-020·RV-022) | FR-MEMBER-003, FR-SCRAP-001, FR-LETTER-001, NFR-SEC-002 |
 | 뉴스레터 발송 이력 | 발송 이력에는 회원 식별 키만 저장하고 이메일 미저장, 회원 정보 삭제 후에도 개인정보 없이 이력 유지 | 결정 완료 (RV-020) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스레터 수신 설정 | 회원 탈퇴 시 `Subscription`을 NewsLetter 모듈 공개 인터페이스 호출로 삭제 | 결정 완료 (RV-021, RV-022) | FR-MEMBER-003, FR-LETTER-002, UC-MEMBER-003 |
-| 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, architecture.md 모듈 설계 특이사항 8항 |
+| 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, docs/03-design/architecture.md 모듈 설계 특이사항 8항 |
 | 세션·토큰 무효화 정합 | 회원 정보 삭제와 세션 무효화의 순서·보상 기준, 토큰 사용 시 처리 | 별도 검토 예정 (RV-023) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
 | 운영·감사 로그 | 로그·관리자 작업 이력에 이메일 대신 회원 고유 식별 키 기록 | 결정 완료 (RV-025) | NFR-SEC-002, actor-definition.md 5장 8항 |
 | 뉴스 주제 | 초기 뉴스 주제 목록의 실제 항목과 명칭 | 설계 단계 확정 | FR-TOPIC-001, UC-TOPIC-001 |
@@ -217,7 +217,7 @@
 1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/02-analysis/use-case-specification.md`, MVP 제외 기능은 `docs/02-analysis/deferred-features-use-case.md`)
 2. **요구사항 추적 매트릭스(RTM)**: 기능 요구사항, 유스케이스, 향후 설계 요소 및 테스트 케이스 간의 추적 관계를 관리한다. (작성 예정)
 3. **도메인 모델 및 데이터 모델**: 상세 유스케이스에서 도출된 핵심 개념과 데이터 관계를 정리한다. (작성 예정)
-4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (작성 예정)
+4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md` 작성 중, 나머지는 작성 예정)
 
 ## 7. 문서 관리 원칙
 
