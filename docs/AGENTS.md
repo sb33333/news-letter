@@ -1,0 +1,1 @@
+docs 의 문서 내용 수정 시 git으로 docs 브랜치를 만들어 pull request를 올린다.
