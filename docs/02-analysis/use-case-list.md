@@ -2,8 +2,8 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-16, requirements-comparison.md RV-001 ~ RV-026 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-16
-- 최근 변경: 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
+- 기준일: 2026-12-17
+- 최근 변경: 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -155,7 +155,7 @@
 | UC-RSS-008 | FR-RSS-001 | RSS 출처 정보 수정 |
 | UC-LETTER-001 | FR-LETTER-001 | 뉴스레터 자동 발송 |
 | UC-LETTER-002 | FR-LETTER-002, FR-MEMBER-002 | 뉴스레터 수신 설정 변경 |
-| UC-COMMENT-001 | FR-COMMENT-001 | 댓글 조회 |
+| UC-COMMENT-001 | FR-COMMENT-001, FR-COMMENT-003, FR-COMMENT-004 | 댓글 조회(수정 표시·삭제 표시 포함) |
 | UC-COMMENT-002 | FR-COMMENT-002 | 댓글 등록 |
 | UC-COMMENT-003 | FR-COMMENT-003 | 댓글 수정 |
 | UC-COMMENT-004 | FR-COMMENT-004 | 댓글 삭제 |
