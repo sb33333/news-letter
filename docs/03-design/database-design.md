@@ -3,7 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 최근 변경: 2026-12-17 PR #14 사용자 결정 반영 — 로그인·인증 코드 이력 보존 확정, `RssCollectingLog` 수집 건수·소요 시간 컬럼 추가, `Scrap.news_id`·`Comment.parent_comment_id` FK 전환과 이력·로그 테이블 스냅샷 원칙 정리, `NewsLetterLog` 유일성 미적용·`archive_id` 인덱스, 로그인 잠금 판정 기준(`last_failed_at`), 인증 코드 발급 횟수 산정 방식, `NewsLetterArchive` 회차 속성·발송 뉴스 건수 기준, 뉴스 삭제 상태 미도입, 인덱스 보완 및 6장 미결 과제 정리 / 2026-12-17 정합성 검토 보완 — `RssResource`의 `topic_id` 컬럼 누락 추가, AuthCode 용어를 인증 코드로 통일 / 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
+- 최근 변경: 2026-12-17 URL 정규화 적용 시점 확정(RV-037) — `News.url`은 수집된 원문 URL을 가공 없이 저장·비교하고, URL 정규화는 향후 과제로 분리해 도입 시 '정규화 URL' 컬럼을 추가하는 계획으로 정리(6장) / 2026-12-17 PR #14 사용자 결정 반영 — 로그인·인증 코드 이력 보존 확정, `RssCollectingLog` 수집 건수·소요 시간 컬럼 추가, `Scrap.news_id`·`Comment.parent_comment_id` FK 전환과 이력·로그 테이블 스냅샷 원칙 정리, `NewsLetterLog` 유일성 미적용·`archive_id` 인덱스, 로그인 잠금 판정 기준(`last_failed_at`), 인증 코드 발급 횟수 산정 방식, `NewsLetterArchive` 회차 속성·발송 뉴스 건수 기준, 뉴스 삭제 상태 미도입, 인덱스 보완 및 6장 미결 과제 정리 / 2026-12-17 정합성 검토 보완 — `RssResource`의 `topic_id` 컬럼 누락 추가, AuthCode 용어를 인증 코드로 통일 / 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
@@ -179,7 +179,7 @@
 | `news_detail` | 뉴스 상세문 | `문자열(500)` | `NULL` 허용 (향후 본문 길이에 따라 확장 검토) |
 | `news_thumbnail` | 뉴스 썸네일 URL | `문자열(200)` | `NULL` 허용 |
 | `news_issue_date` | 뉴스 발행일시 | `timestamp` | `NULL` 허용 (원문 시간 정보 부재 시 일자 기준 저장). `NULL` 값의 정렬·필터 기준은 향후 과제(6장) |
-| `url` | 원문 URL | `문자열(200)` | `NOT NULL`, `UNIQUE` (수집된 원문 URL을 가공 없이 저장하고 원문 URL 값으로 중복을 판별한다. URL 정규화를 적용할 때는 '정규화 URL' 컬럼을 추가해 그 값으로 비교할 계획, 6장) |
+| `url` | 원문 URL | `문자열(200)` | `NOT NULL`, `UNIQUE` (수집된 원문 URL을 가공 없이 그대로 저장하고 그 문자열로 중복을 판별한다. URL 정규화는 MVP 범위에서 제외한 향후 과제이며, 도입 시 '정규화 URL' 컬럼을 추가해 그 값으로 비교한다 — 6장, `FR-RSS-002`, `RV-037`) |
 | `status` | 공개 여부 | `number(1)` | `NOT NULL` (`1`: 공개/PUBLISHED, `0`: 비공개). 뉴스 삭제는 MVP 제외이며, 삭제 상태를 도입할 때 `status` 값 확장(`2`: 삭제) 또는 `deleted` 컬럼 추가 방식을 검토한다(6장) |
 | `created_at` | 생성일시 | `timestamp` | `NOT NULL` |
 | `updated_at` | 수정일시 | `timestamp` | `NOT NULL` |
@@ -272,7 +272,7 @@
 | `User` | `(email)` | 활성 계정 간 동일 이메일 중복 가입 방지 (탈퇴 시 물리 삭제로 재가입 허용) |
 | `UserRole` | `(user_id, role_id)` | 동일 회원에게 동일 역할 중복 부여 방지 |
 | `LoginStatus` | `(user_id)` | 회원당 단일 로그인 상태 레코드 보장 |
-| `News` | `(url)` | 동일 원문 URL 뉴스 중복 수집 방지 |
+| `News` | `(url)` | 동일 원문 URL 뉴스 중복 수집 방지(원문 URL 문자열 기준). 정규화 URL 도입 시 정규화 URL 값을 기준으로 전환 |
 | `Scrap` | `(user_id, news_id)` | 동일 회원의 동일 뉴스 중복 스크랩 방지 |
 | `Subscription` | `(user_id)` | 회원당 단일 구독 설정 레코드 보장 |
 | `NewsLetterArchive` | `(issue_no)` | 뉴스레터 회차 번호 중복 생성 방지 |
@@ -349,7 +349,7 @@
 | 댓글 | 비공개 처리 정보(비공개 처리일·비공개 처리 사유) 저장 위치 — `Comment` 컬럼 추가 vs 별도 비공개 처리 이력 엔티티 | 저장 필요성은 확정(`FR-COMMENT-005`, `UC-COMMENT-006`). 저장 위치는 미결이며 댓글 기능 도입 시 확정 |
 | 뉴스 | 삭제 상태 표기 방식 — `status` 3값(`0` 공개·`1` 비공개·`2` 삭제) vs `status` 2값 + `deleted` 컬럼(`0` 미삭제·`1` 삭제) | 뉴스 삭제 기능은 MVP 제외. 향후 도입 시 확정하고, `Scrap` 등 연관 데이터 정리 정책도 함께 정한다 |
 | 뉴스 | `News.news_issue_date`가 `NULL`인 뉴스의 정렬·필터 기준 | 향후 과제 |
-| 뉴스 | URL 정규화 적용 시점과 '정규화 URL' 컬럼 — `RV-007`·`FR-RSS-002`는 정규화 후 비교를 MVP Must로 두고 있고, 2026-12-17 코멘트는 현재 원문 URL로 중복을 판별한다고 답해 적용 시점을 확인해야 함 | `FR-RSS-002`·`RV-007` 문구는 그대로 유지. 정규화 도입 시 `normalized_url` 유니크 컬럼 추가 계획 |
+| 뉴스 | URL 정규화(스킴·호스트 소문자화, `utm_*` 등 트래킹 쿼리 파라미터 제거) 도입 시점과 '정규화 URL' 컬럼 | 2026-12-17 사용자 확정으로 MVP는 원문 URL을 가공 없이 저장·비교하고 정규화는 향후 과제로 분리(`FR-RSS-002`, `RV-007`·`RV-037`). 도입 시 `normalized_url` 유니크 컬럼을 추가해 그 값으로 중복 판별 |
 | 뉴스레터 | 발행 회차의 제목·상태 등 추가 속성 필요 여부, 회차 삭제 정책(회차 삭제 유스케이스 없음) | 미정. `NewsLetterArchiveNews.archive_id`는 모듈 내부 FK이므로 회차 삭제 시 선행 삭제 필요 |
 | 수집 이력 | `RssCollectingLog.elapsed_time`의 단위(밀리초(ms) 등) | 구현 단계에서 확정 |
 | 초기 데이터 | `Topic`(초기 뉴스 주제 목록)과 `Role`(기본 역할 목록)의 실제 항목·명칭 | 미정의. 향후 과제로 추적하며 확정 시 설계서·요구사항의 초기 데이터 항목에 반영. `Role.role_desc`는 레코드 설명문이므로 `UNIQUE` 제약을 두지 않는다 |
