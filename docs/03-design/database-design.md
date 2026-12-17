@@ -2,7 +2,8 @@
 (Database Design)
 
 - 문서 단계: 설계
-- 문서 상태: 
+- 문서 상태: 작성 중
+- 최근 변경: 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
