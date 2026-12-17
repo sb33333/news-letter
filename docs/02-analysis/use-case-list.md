@@ -3,7 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
 - 기준일: 2026-12-17
-- 최근 변경: 2026-12-17 URL 정규화 적용 시점 확정(RV-037) — RSS 수집 중복 판별은 원문 URL을 가공 없이 그대로 비교하고 URL 정규화는 향후 과제로 분리 / 2026-12-17 PR #14 코멘트 결정 반영(RV-032 ~ RV-044) — 로그인 이력·인증 코드 보존, RSS 수집 이력 항목, 댓글 길이·비공개 처리 정보, 모듈 내부 FK·스냅샷 원칙, 발송 이력 유일성·인덱스, 로그인 잠금·인증 코드 발급 산정, 발행 회차·발송 건수, 뉴스 삭제 상태, 초기 데이터 미정 / 2026-12-17 도메인 모델·데이터 모델 진행 현황에 데이터베이스 설계서 반영 / 2026-12-17 설계 산출물 진행 현황에 데이터베이스 설계서 작성 중 반영 / 2026-12-17 RV-027~RV-031(비공개 댓글 목록 댓글 내용, 뉴스 발행일 필터 MVP 포함, LEFT JOIN 제거, `NewsLetterArchive` 발행 회차, 오류 응답 코드 정책 전 유스케이스 적용) 반영 / 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
+- 최근 변경: 2026-12-17 `Topic`·`Role` 초기 데이터와 `code` 컬럼 확정(RV-043) — 초기 뉴스 주제 6건·기본 역할 3건을 확정하고 주제·역할을 `code`로 식별하는 구조를 설계서 3.1·3.2·6장에 반영 / 2026-12-17 URL 정규화 적용 시점 확정(RV-037) — RSS 수집 중복 판별은 원문 URL을 가공 없이 그대로 비교하고 URL 정규화는 향후 과제로 분리 / 2026-12-17 PR #14 코멘트 결정 반영(RV-032 ~ RV-044) — 로그인 이력·인증 코드 보존, RSS 수집 이력 항목, 댓글 길이·비공개 처리 정보, 모듈 내부 FK·스냅샷 원칙, 발송 이력 유일성·인덱스, 로그인 잠금·인증 코드 발급 산정, 발행 회차·발송 건수, 뉴스 삭제 상태, 초기 데이터 미정 / 2026-12-17 도메인 모델·데이터 모델 진행 현황에 데이터베이스 설계서 반영 / 2026-12-17 설계 산출물 진행 현황에 데이터베이스 설계서 작성 중 반영 / 2026-12-17 RV-027~RV-031(비공개 댓글 목록 댓글 내용, 뉴스 발행일 필터 MVP 포함, LEFT JOIN 제거, `NewsLetterArchive` 발행 회차, 오류 응답 코드 정책 전 유스케이스 적용) 반영 / 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -226,9 +226,9 @@
 | 인증 코드 발급 횟수 | 발급 이력으로 10분 슬라이딩 윈도우 5회·마지막 발급 30초 제한 산정 | 결정 완료 (RV-040) | FR-AUTH-003, UC-AUTH-002 |
 | 발행 회차·발송 건수 | `NewsLetterArchive.created_at`은 레코드 생성일시, 발송일시는 `NewsLetterLog`, 노출 순서는 회차 내 유일, 공개 뉴스 0건 미발송·1~10건 전체 포함 | 결정 완료 (RV-041) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스 삭제 상태 | 뉴스 삭제는 MVP 제외, 향후 `status` 값 확장 또는 `deleted` 컬럼 추가 방식 검토 | 결정 완료 (RV-042) | FR-NEWS-002, docs/03-design/database-design.md |
-| 초기 데이터 | `Topic`·`Role` 초기 데이터는 미정의로 향후 과제 추적, `Role.role_desc` 유니크 없음 | 미정, 추적 중 (RV-043) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
-| 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·6장 |
-| 뉴스 주제 | 초기 뉴스 주제 목록과 기본 역할 목록의 실제 항목·명칭 | 미정, 향후 과제로 추적 (RV-043) | FR-TOPIC-001, UC-TOPIC-001 |
+| 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER`·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `code`(업무 식별자)·`id`(대리 식별자) 구조 확정, 명칭(`topic_name`·`role_name`) 유니크 없음 | 결정 완료 (RV-043) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·7장 |
+| 뉴스 주제 | 초기 뉴스 주제 6건과 기본 역할 3건의 항목·명칭·코드 확정, 주제 사용 여부(활성) 플래그는 두지 않음 | 결정 완료 (RV-043) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/database-design.md 6장 |
 | API | 인증·인가 오류 응답 본문의 내부 오류 코드와 메시지 형식 | 설계 단계 확정 | NFR-SEC-001 |
 
 ## 6. 다음 단계 산출물

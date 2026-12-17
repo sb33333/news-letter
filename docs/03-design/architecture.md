@@ -3,7 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 최근 변경: 2026-12-17 PR #14 코멘트 결정 반영 — 이력·로그 테이블은 같은 모듈 내부 참조도 식별자 스냅샷으로 두고, `Scrap.news_id`·`Comment.parent_comment_id`는 모듈 내부 외래키로 전환, 뉴스 삭제 미도입에 따른 연쇄 삭제 정책은 도입 시 확정 / 2026-12-17 database-design.md 정합성 검토 반영 — User 모듈 소유 데이터에 `LoginStatus`·`LoginLog`·`AuthCode`, NewsLetter 모듈 소유 데이터에 `NewsLetterArchiveNews` 추가 / 2026-12-17 NewsLetter 모듈의 `NewsLetterArchive`(발행 회차 관리) 역할 명시, Community 모듈 댓글 작성자 조회를 User 모듈 공개 인터페이스 협업으로 정리, 오류 응답 코드 정책 문구를 전 유스케이스 적용 기준으로 보완 / 2026-12-16 섹션 제목 오타 정정(`보인` → `보안`), 오류 응답 코드 공통 정책 작성
+- 최근 변경: 2026-12-17 `Topic`·`Role` 초기 데이터와 `code` 컬럼 반영 — 역할은 `Role.code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분하고 주제는 `Topic.code`로 구분하며, 초기 데이터는 6건·3건으로 확정(db 설계서 6장) / 2026-12-17 PR #14 코멘트 결정 반영 — 이력·로그 테이블은 같은 모듈 내부 참조도 식별자 스냅샷으로 두고, `Scrap.news_id`·`Comment.parent_comment_id`는 모듈 내부 외래키로 전환, 뉴스 삭제 미도입에 따른 연쇄 삭제 정책은 도입 시 확정 / 2026-12-17 database-design.md 정합성 검토 반영 — User 모듈 소유 데이터에 `LoginStatus`·`LoginLog`·`AuthCode`, NewsLetter 모듈 소유 데이터에 `NewsLetterArchiveNews` 추가 / 2026-12-17 NewsLetter 모듈의 `NewsLetterArchive`(발행 회차 관리) 역할 명시, Community 모듈 댓글 작성자 조회를 User 모듈 공개 인터페이스 협업으로 정리, 오류 응답 코드 정책 문구를 전 유스케이스 적용 기준으로 보완 / 2026-12-16 섹션 제목 오타 정정(`보인` → `보안`), 오류 응답 코드 공통 정책 작성
 - 관련 문서: `docs/01-planning/project-scope.md`, `docs/02-analysis/requirements-specification.md`
 
 
@@ -48,7 +48,7 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 
 - **핵심 역할 및 책임**
   - 회원 정보 관리(회원 가입, 회원 정보 수정, 회원 탈퇴)
-  - 역할 관리(사용자, 관리자)
+  - 역할 관리(사용자, 관리자) — 역할은 `Role.code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분한다.
   - 인증/인가 관리(로그인 상태·시도 이력, 관리자 2차 인증 코드 포함)
 - **주요 소유 데이터**: `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode`
 - **비고**: 해당사항 없음
@@ -56,7 +56,7 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 ### 2. Topic
 
 - **핵심 역할 및 책임**
-  - 사전 정의된 뉴스 주제 목록 제공
+  - 사전 정의된 뉴스 주제 목록 제공(초기 주제 6건, `Topic.code`로 주제 구분)
   - 뉴스 주제 식별자 검증
 - **주요 소유 데이터**: `Topic`
 - **비고**: 향후 뉴스 주제 관리 기능 추가(MVP 제외)
