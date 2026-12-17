@@ -1,9 +1,9 @@
 # DevLetter 요구사항 도출서 (유스케이스 목록서)
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-16, requirements-comparison.md RV-001 ~ RV-026 반영, RV-023은 별도 검토 예정)
+- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-031 반영, RV-023은 별도 검토 예정)
 - 기준일: 2026-12-17
-- 최근 변경: 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
+- 최근 변경: 2026-12-17 RV-027~RV-031(비공개 댓글 목록 댓글 내용, 뉴스 발행일 필터 MVP 포함, LEFT JOIN 제거, `NewsLetterArchive` 발행 회차, 오류 응답 코드 정책 전 유스케이스 적용) 반영 / 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -100,6 +100,8 @@
 | UC-LETTER-001 | 뉴스레터 자동 발송 | 시간 기반 스케줄러 | 이메일 발송 서비스 | 뉴스레터 구독을 희망하는 회원에게 뉴스레터 메일을 발송한다. |
 | UC-LETTER-002 | 뉴스레터 수신 설정 변경 | 일반 회원 | - | 회원은 뉴스레터 수신 희망 여부를 변경할 수 있으며, 뉴스레터에 포함된 수신 거부 링크를 통해 수신을 거부할 수 있다. |
 
+* 뉴스레터 발행 회차는 NewsLetter 모듈의 `NewsLetterArchive`에서 관리하며, 회원별 발송 이력(`NewsLetterLog`)이 발행 회차를 참조해 회차 단위로 발송 결과를 구분한다(`FR-LETTER-001`, RV-030).
+
 ### 3.7 댓글
 
 댓글 유스케이스는 향후 개선 기능으로, MVP 범위에서 제외한다. 상세 명세는 `deferred-features-use-case.md`에서 관리한다.
@@ -111,7 +113,7 @@
 | UC-COMMENT-003 | 댓글 수정 | 일반 회원 | 자신이 등록한 댓글 내용을 수정한다. |
 | UC-COMMENT-004 | 댓글 삭제 | 일반 회원 | 자신이 등록한 댓글을 삭제한다. |
 | UC-COMMENT-005 | 댓글 공개 상태 변경 | 콘텐츠 관리자 | 관리자는 일반 회원이 등록한 댓글의 공개 상태(공개/비공개)를 변경한다. |
-| UC-COMMENT-006 | 비공개 댓글 목록 조회 | 콘텐츠 관리자 | 비공개 처리한 댓글을 목록으로 조회한다. |
+| UC-COMMENT-006 | 비공개 댓글 목록 조회 | 콘텐츠 관리자 | 비공개 처리한 댓글을 댓글 내용과 함께 목록으로 조회한다. |
 
 ### 3.8 관리자
 
@@ -178,7 +180,7 @@
 
 ## 5. 검토 결과 반영 및 설계 단계 확인 사항
 
-`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-026)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
+`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-031)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
 
 | 구분 | 내용 | 상태 | 관련 요구사항 또는 유스케이스 |
 |---|---|---|---|
@@ -207,7 +209,11 @@
 | 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, docs/03-design/architecture.md 모듈 설계 특이사항 8항 |
 | 세션·토큰 무효화 정합 | 회원 정보 삭제와 세션 무효화의 순서·보상 기준, 토큰 사용 시 처리 | 별도 검토 예정 (RV-023) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
 | 운영·감사 로그 | 로그·관리자 작업 이력에 이메일 대신 회원 고유 식별 키 기록 | 결정 완료 (RV-025) | NFR-SEC-002, actor-definition.md 5장 8항 |
-| 오류 응답 코드 | 없는 자원 404·불충분한 인가 403·인증 안됨 401을 서버 내부에서 구분해 판정하고, 클라이언트에는 원인과 관계없이 400으로 통일 | 결정 완료 (RV-026) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003 |
+| 오류 응답 코드 | 없는 자원 404·불충분한 인가 403·인증 안됨 401을 서버 내부에서 구분해 판정하고, 클라이언트에는 원인과 관계없이 400으로 통일 | 결정 완료 (RV-026, RV-031에서 전 유스케이스 적용으로 범위 명확화) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
+| 뉴스 발행일 필터 | 목록 최초 진입 시 1개월 전부터 현재까지 발행일 필터를 MVP에 포함하고, 사용자가 변경한 조건을 적용 | 결정 완료 (RV-028) | FR-NEWS-003, UC-NEWS-003, project-scope.md 2.2·3.1·5.1, project-overview.md 3.1·4.3 |
+| 비공개 댓글 목록 출력 항목 | 비공개 댓글 목록에 댓글 내용을 포함해 비공개 처리일·작성자 정보·뉴스 제목·비공개 처리 사유와 함께 출력 (댓글은 MVP 제외) | 결정 완료 (RV-027) | FR-COMMENT-005, UC-COMMENT-006 |
+| 댓글 작성자 정보 조회 | 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈 공개 인터페이스 호출로 회원 정보를 조회 (댓글 기능 도입 시 적용) | 결정 완료 (RV-029) | FR-COMMENT-001, UC-COMMENT-001, docs/03-design/architecture.md |
+| 뉴스레터 발행 회차 | `NewsLetterArchive`가 뉴스 발행 회차를 관리하고, 발송 이력(`NewsLetterLog`)이 회차를 참조 | 결정 완료 (RV-030) | FR-LETTER-001, UC-LETTER-001, docs/03-design/architecture.md |
 | 뉴스 주제 | 초기 뉴스 주제 목록의 실제 항목과 명칭 | 설계 단계 확정 | FR-TOPIC-001, UC-TOPIC-001 |
 | API | 인증·인가 오류 응답 본문의 내부 오류 코드와 메시지 형식 | 설계 단계 확정 | NFR-SEC-001 |
 
