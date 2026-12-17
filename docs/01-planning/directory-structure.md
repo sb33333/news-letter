@@ -28,11 +28,14 @@ DevLetter/
 │   │   └── class-design.md
 │   │
 │   ├── 04-implementation/
+│   │   └── .gitkeep
 │   ├── 05-testing/
+│   │   └── .gitkeep
 │   └── 06-deployment/
 │       ├── .gitkeep
 │       └── test.md
 └── src/
+    └── .gitkeep
 ```
 
 ## 디렉터리 설명
