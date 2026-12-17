@@ -1,9 +1,9 @@
 # DevLetter 요구사항 도출서 (유스케이스 목록서)
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-031 반영, RV-023은 별도 검토 예정)
+- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
 - 기준일: 2026-12-17
-- 최근 변경: 2026-12-17 도메인 모델·데이터 모델 진행 현황에 데이터베이스 설계서 반영 / 2026-12-17 설계 산출물 진행 현황에 데이터베이스 설계서 작성 중 반영 / 2026-12-17 RV-027~RV-031(비공개 댓글 목록 댓글 내용, 뉴스 발행일 필터 MVP 포함, LEFT JOIN 제거, `NewsLetterArchive` 발행 회차, 오류 응답 코드 정책 전 유스케이스 적용) 반영 / 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
+- 최근 변경: 2026-12-17 PR #14 코멘트 결정 반영(RV-032 ~ RV-044) — 로그인 이력·인증 코드 보존, RSS 수집 이력 항목, 댓글 길이·비공개 처리 정보, 모듈 내부 FK·스냅샷 원칙, 발송 이력 유일성·인덱스, 로그인 잠금·인증 코드 발급 산정, 발행 회차·발송 건수, 뉴스 삭제 상태, 초기 데이터 미정 / 2026-12-17 도메인 모델·데이터 모델 진행 현황에 데이터베이스 설계서 반영 / 2026-12-17 설계 산출물 진행 현황에 데이터베이스 설계서 작성 중 반영 / 2026-12-17 RV-027~RV-031(비공개 댓글 목록 댓글 내용, 뉴스 발행일 필터 MVP 포함, LEFT JOIN 제거, `NewsLetterArchive` 발행 회차, 오류 응답 코드 정책 전 유스케이스 적용) 반영 / 2026-12-17 추적 관계 표의 UC-COMMENT-001 관련 요구사항 ID를 상세 명세서와 일치(FR-COMMENT-001·003·004) / 2026-12-16 오류 응답 코드 공통 정책(서버 내부 404·403·401 구분, 클라이언트 400)·RV-026 결정 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -101,6 +101,7 @@
 | UC-LETTER-002 | 뉴스레터 수신 설정 변경 | 일반 회원 | - | 회원은 뉴스레터 수신 희망 여부를 변경할 수 있으며, 뉴스레터에 포함된 수신 거부 링크를 통해 수신을 거부할 수 있다. |
 
 * 뉴스레터 발행 회차는 NewsLetter 모듈의 `NewsLetterArchive`에서 관리하며, 회원별 발송 이력(`NewsLetterLog`)이 발행 회차를 참조해 회차 단위로 발송 결과를 구분한다(`FR-LETTER-001`, RV-030).
+* 회차에는 발송 시점에 공개 상태인 최신 뉴스를 담으며, 공개 뉴스가 0건이면 발송하지 않고 1~10건이면 조회된 뉴스를 모두 포함, 10건 이상이면 최신 10건을 포함한다(RV-041).
 
 ### 3.7 댓글
 
@@ -180,7 +181,7 @@
 
 ## 5. 검토 결과 반영 및 설계 단계 확인 사항
 
-`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-031)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
+`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-044)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
 
 | 구분 | 내용 | 상태 | 관련 요구사항 또는 유스케이스 |
 |---|---|---|---|
@@ -214,7 +215,20 @@
 | 비공개 댓글 목록 출력 항목 | 비공개 댓글 목록에 댓글 내용을 포함해 비공개 처리일·작성자 정보·뉴스 제목·비공개 처리 사유와 함께 출력 (댓글은 MVP 제외) | 결정 완료 (RV-027) | FR-COMMENT-005, UC-COMMENT-006 |
 | 댓글 작성자 정보 조회 | 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈 공개 인터페이스 호출로 회원 정보를 조회 (댓글 기능 도입 시 적용) | 결정 완료 (RV-029) | FR-COMMENT-001, UC-COMMENT-001, docs/03-design/architecture.md |
 | 뉴스레터 발행 회차 | `NewsLetterArchive`가 뉴스 발행 회차를 관리하고, 발송 이력(`NewsLetterLog`)이 회차를 참조 | 결정 완료 (RV-030) | FR-LETTER-001, UC-LETTER-001, docs/03-design/architecture.md |
-| 뉴스 주제 | 초기 뉴스 주제 목록의 실제 항목과 명칭 | 설계 단계 확정 | FR-TOPIC-001, UC-TOPIC-001 |
+| 회원 식별 이력 보존 | 회원 탈퇴 후에도 로그인 이력(`LoginLog`)·관리자 인증 코드 발급 이력(`AuthCode`)은 회원 식별 키만 남겨 보존 | 결정 완료 (RV-032) | FR-AUTH-001, FR-MEMBER-003, UC-MEMBER-003, docs/03-design/database-design.md |
+| RSS 수집 이력 항목 | `RssCollectingLog`에 수집 건수(`collected_count`)·수집 소요 시간(`elapsed_time`) 컬럼 추가 | 결정 완료 (RV-033) | FR-RSS-002, UC-RSS-005, UC-RSS-007, docs/03-design/database-design.md |
+| 댓글 길이·비공개 정보 | 댓글 300자 원칙과 바이트 기준 저장 컬럼 유지, 댓글 비공개 처리일·사유는 저장 필요(저장 위치는 미결) | 결정 완료, 저장 위치 미결 (RV-034) | FR-COMMENT-002, FR-COMMENT-005, UC-COMMENT-002, UC-COMMENT-006 |
+| 모듈 내부 참조 방식 | 이력·로그 테이블은 같은 모듈에서도 식별자 스냅샷, 그 외 모듈 내부 관계는 FK(`Scrap.news_id`, `Comment.parent_comment_id`) | 결정 완료 (RV-035) | docs/03-design/database-design.md 1.2·2·3장 |
+| RSS 출처 URL 유니크 | DB 부분 유니크 인덱스 없이 애플리케이션 검증 유지 | 결정 완료 (RV-036) | FR-RSS-001, docs/03-design/database-design.md 4.1절 |
+| 뉴스 URL 중복 판별 | 원문 URL을 가공 없이 저장·비교, 정규화 도입 시 '정규화 URL' 컬럼 추가(적용 시점 확인 필요) | 결정 완료, 확인 필요 (RV-037) | FR-RSS-002, RV-007, docs/03-design/database-design.md |
+| 발송 이력 유일성 | `NewsLetterLog`는 기록 테이블이므로 유일성 제약 없음, 중복 발송 방지는 애플리케이션, `(archive_id)` 인덱스 추가 | 결정 완료 (RV-038) | FR-LETTER-001, UC-LETTER-001 |
+| 로그인 잠금 판정 | `LoginStatus.fail_count`·`last_failed_at` 기준 3단계 판정, 별도 잠금 만료 컬럼 없음 | 결정 완료 (RV-039) | FR-AUTH-001, UC-AUTH-001 |
+| 인증 코드 발급 횟수 | 발급 이력으로 10분 슬라이딩 윈도우 5회·마지막 발급 30초 제한 산정 | 결정 완료 (RV-040) | FR-AUTH-003, UC-AUTH-002 |
+| 발행 회차·발송 건수 | `NewsLetterArchive.created_at`은 레코드 생성일시, 발송일시는 `NewsLetterLog`, 노출 순서는 회차 내 유일, 공개 뉴스 0건 미발송·1~10건 전체 포함 | 결정 완료 (RV-041) | FR-LETTER-001, UC-LETTER-001 |
+| 뉴스 삭제 상태 | 뉴스 삭제는 MVP 제외, 향후 `status` 값 확장 또는 `deleted` 컬럼 추가 방식 검토 | 결정 완료 (RV-042) | FR-NEWS-002, docs/03-design/database-design.md |
+| 초기 데이터 | `Topic`·`Role` 초기 데이터는 미정의로 향후 과제 추적, `Role.role_desc` 유니크 없음 | 미정, 추적 중 (RV-043) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·6장 |
+| 뉴스 주제 | 초기 뉴스 주제 목록과 기본 역할 목록의 실제 항목·명칭 | 미정, 향후 과제로 추적 (RV-043) | FR-TOPIC-001, UC-TOPIC-001 |
 | API | 인증·인가 오류 응답 본문의 내부 오류 코드와 메시지 형식 | 설계 단계 확정 | NFR-SEC-001 |
 
 ## 6. 다음 단계 산출물
