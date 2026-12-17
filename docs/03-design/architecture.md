@@ -3,7 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 최근 변경: 2026-12-17 NewsLetter 모듈의 `NewsLetterArchive`(발행 회차 관리) 역할 명시, Community 모듈 댓글 작성자 조회를 User 모듈 공개 인터페이스 협업으로 정리, 오류 응답 코드 정책 문구를 전 유스케이스 적용 기준으로 보완 / 2026-12-16 섹션 제목 오타 정정(`보인` → `보안`), 오류 응답 코드 공통 정책 작성
+- 최근 변경: 2026-12-17 database-design.md 정합성 검토 반영 — User 모듈 소유 데이터에 `LoginStatus`·`LoginLog`·`AuthCode`, NewsLetter 모듈 소유 데이터에 `NewsLetterArchiveNews` 추가 / 2026-12-17 NewsLetter 모듈의 `NewsLetterArchive`(발행 회차 관리) 역할 명시, Community 모듈 댓글 작성자 조회를 User 모듈 공개 인터페이스 협업으로 정리, 오류 응답 코드 정책 문구를 전 유스케이스 적용 기준으로 보완 / 2026-12-16 섹션 제목 오타 정정(`보인` → `보안`), 오류 응답 코드 공통 정책 작성
 - 관련 문서: `docs/01-planning/project-scope.md`, `docs/02-analysis/requirements-specification.md`
 
 
@@ -37,11 +37,11 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 
 | 모듈명 | 주요 소유 데이터 | 비고 |
 |---|---|---|
-| User | `User`, `Role`, `UserRole` | 해당사항 없음 |
+| User | `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode` | 해당사항 없음 |
 | Topic | `Topic` | 향후 뉴스 주제 관리 기능 추가(MVP 제외) |
 | Rss | `RssResource`, `RssCollectingLog` | 해당사항 없음 |
 | News | `News`, `Scrap` | `Scrap`은 회원 식별 키를 스냅샷으로 참조한다. |
-| NewsLetter | `Subscription`, `NewsLetterArchive`, `NewsLetterLog` | 회원 식별 키만 스냅샷으로 참조하며, 이메일 등 회원 개인정보는 보관하지 않는다. `NewsLetterArchive`는 뉴스레터 발행 회차를 관리하는 엔티티이다. |
+| NewsLetter | `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog` | 회원 식별 키만 스냅샷으로 참조하며, 이메일 등 회원 개인정보는 보관하지 않는다. `NewsLetterArchive`는 뉴스레터 발행 회차를 관리하는 엔티티이며, `NewsLetterArchiveNews`는 회차별 발송 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. |
 | Community | `Comment` | MVP 미구현 사항 |
 
 ### 1. User
@@ -49,8 +49,8 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 - **핵심 역할 및 책임**
   - 회원 정보 관리(회원 가입, 회원 정보 수정, 회원 탈퇴)
   - 역할 관리(사용자, 관리자)
-  - 인증/인가 관리
-- **주요 소유 데이터**: `User`, `Role`, `UserRole`
+  - 인증/인가 관리(로그인 상태·시도 이력, 관리자 2차 인증 코드 포함)
+- **주요 소유 데이터**: `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode`
 - **비고**: 해당사항 없음
 
 ### 2. Topic
@@ -83,8 +83,8 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
   - 뉴스레터 수신 여부 관리
   - 뉴스레터 발행 회차(`NewsLetterArchive`) 관리
   - 뉴스레터 발송 이력 관리
-- **주요 소유 데이터**: `Subscription`, `NewsLetterArchive`, `NewsLetterLog`
-- **비고**: `NewsLetterArchive`는 뉴스 발행 회차를 관리하기 위한 엔티티로, 뉴스레터 발송 기능과 관련된 엔티티로 간주한다. 회원별 발송 이력(`NewsLetterLog`)은 회원 식별 키와 함께 발행 회차를 참조해 회차 단위로 발송 결과를 구분하며, 발행 회차의 세부 속성과 관계는 데이터 모델 설계 단계에서 확정한다. `Subscription`·`NewsLetterLog`는 회원 식별 키만 스냅샷(비외래키 식별자)으로 보관한다. 발송에 필요한 회원 이메일 주소는 뉴스레터 발송 Job(기술/인프라 계층)이 User 모듈의 공개 인터페이스로 조회해 전달하므로, 이 모듈은 User 모듈에 의존하지 않는다. 회원 탈퇴에 따른 `Subscription` 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다.
+- **주요 소유 데이터**: `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog`
+- **비고**: `NewsLetterArchive`는 뉴스 발행 회차를 관리하기 위한 엔티티로, 뉴스레터 발송 기능과 관련된 엔티티로 간주한다. `NewsLetterArchiveNews`는 발송 회차에 포함된 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. 회원별 발송 이력(`NewsLetterLog`)은 회원 식별 키와 함께 발행 회차를 참조해 회차 단위로 발송 결과를 구분하며, 발행 회차의 세부 속성과 관계는 데이터 모델 설계 단계에서 확정한다. `Subscription`·`NewsLetterLog`는 회원 식별 키만 스냅샷(비외래키 식별자)으로 보관한다. 발송에 필요한 회원 이메일 주소는 뉴스레터 발송 Job(기술/인프라 계층)이 User 모듈의 공개 인터페이스로 조회해 전달하므로, 이 모듈은 User 모듈에 의존하지 않는다. 회원 탈퇴에 따른 `Subscription` 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다.
 
 ### 6. Community
 

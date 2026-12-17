@@ -3,7 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 최근 변경: 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
+- 최근 변경: 2026-12-17 정합성 검토 보완 — `RssResource`의 `topic_id` 컬럼 누락 추가, AuthCode 용어를 인증 코드로 통일 / 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
@@ -110,9 +110,9 @@
 #### `AuthCode` (관리자 2차 로그인 인증 코드)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
 | :--- | :--- | :--- | :--- |
-| `auth_code_id` | 승인 코드 식별자 | `long` | `PK` |
+| `auth_code_id` | 인증 코드 식별자 | `long` | `PK` |
 | `user_id` | 사용자 식별자 | `long` | `NOT NULL`, 스냅샷(`User.user_id`), 비FK |
-| `auth_code` | 승인 코드 | `문자열(255)` | `NOT NULL` (해시 값 저장) |
+| `auth_code` | 인증 코드 | `문자열(255)` | `NOT NULL` (해시 값 저장) |
 | `valid` | 유효/미사용 여부 | `number(1)` | `NOT NULL` (`1`: 유효, `0`: 사용 완료 또는 무효화) |
 | `expired_at` | 만료일시 | `timestamp` | `NOT NULL` |
 | `created_at` | 생성일시 | `timestamp` | `NOT NULL` |
@@ -139,6 +139,7 @@
 | :--- | :--- | :--- | :--- |
 | `rss_resource_id` | RSS 출처 식별자 | `long` | `PK` |
 | `url` | RSS 출처 주소 | `문자열(200)` | `NOT NULL` (논리 삭제 후 재등록 허용을 위해 단순 `UNIQUE` 미적용) |
+| `topic_id` | 기본 뉴스 주제 식별자 | `long` | `NOT NULL`, 스냅샷(`Topic.topic_id`), 비FK |
 | `active` | 수집 활성화 여부 | `number(1)` | `NOT NULL` (`1`: 활성, `0`: 비활성) |
 | `deleted` | 논리 삭제 여부 | `number(1)` | `NOT NULL` (`0`: 정상, `1`: 논리 삭제) |
 | `created_at` | 생성일시 | `timestamp` | `NOT NULL` |
@@ -234,8 +235,8 @@
 | `user_id` | 작성자 식별자 | `long` | `NOT NULL`, 스냅샷(`User.user_id`), 비FK |
 | `parent_comment_id` | 부모 댓글 식별자 | `long` | `NULL` 허용, 자기 참조(`Comment.comment_id`) |
 | `content` | 댓글 본문 | `문자열(1000)` | `NOT NULL` |
-| `is_public` | 공개 여부 | `number(1)` | `NOT NULL` |
-| `deleted` | 삭제 여부 | `number(1)` | `NOT NULL` |
+| `is_public` | 공개 여부 | `number(1)` | `NOT NULL` (`1`: 공개, `0`: 비공개) |
+| `deleted` | 삭제 여부 | `number(1)` | `NOT NULL` (`0`: 정상, `1`: 논리 삭제) |
 | `created_at` | 작성일시 | `timestamp` | `NOT NULL` |
 | `updated_at` | 수정일시 | `timestamp` | `NOT NULL` |
 
