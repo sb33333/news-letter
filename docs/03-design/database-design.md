@@ -3,6 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 예정
+- 기준일: 2026-12-18
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 작성 예정

@@ -2,8 +2,7 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (RV-001 ~ RV-019 반영)
-- 기준 버전: 2026-12-09
-- 최근 변경: 2026-12-14 회원 정보 물리 삭제(FR-MEMBER-003) 정합 확인 주석 추가
+- 기준일: 2026-12-18
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
 향후 도입할 기능 관련 유스케이스 명세를 정의한다. 장 번호는 본 문서 기준으로 부여한다.

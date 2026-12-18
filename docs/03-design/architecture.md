@@ -3,6 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
+- 기준일: 2026-12-18
 - 관련 문서: `docs/01-planning/project-scope.md`, `docs/02-analysis/requirements-specification.md`
 
 
