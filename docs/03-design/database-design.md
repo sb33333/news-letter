@@ -3,6 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
+- 기준일: 2026-12-18
 - 최근 변경: 2026-12-18 문서 검토 반영 — 초기 역할 설명을 권한 정책(`FR-ADMIN-002`, 액터 정의서)과 일치하도록 정정(`CONTENT_ADMIN` 설명에 RSS 출처 관리 추가, `INFRA_ADMIN` 설명의 'RSS 출처 관리'를 'RSS 수집 주기 설정'으로 정정) / 2026-12-17 PR #15 코멘트 결정 반영 — 명칭 컬럼을 `topic_desc`·`role_desc`로 유지(`topic_name`·`role_name` 개명 철회)하고 명칭은 두 곳 모두 `일반 회원`·`콘텐츠 관리자`·`인프라 관리자`로 통일, `topic_id`·`role_id` 대리 식별자 명명 유지, 관리자 계정·역할 등록은 DB 직접 입력으로 확정, `code`의 API·화면 노출은 API 명세 작성 단계에서 결정하기로 확정 / 2026-12-17 Topic·Role 초기 데이터 및 `code` 컬럼 반영 — `Topic.code`·`Role.code`(문자열, `NOT NULL`, `UNIQUE`)를 업무 식별자로 추가하고 `topic_id`·`role_id`는 대리 식별자(PK)로 명시, 명칭 컬럼을 `topic_name`·`role_name`으로 정리, 6장 초기 데이터(Seed Data)를 신설해 `Topic` 6건·`Role` 3건 확정 / 2026-12-17 URL 정규화 적용 시점 확정(RV-037) — `News.url`은 수집된 원문 URL을 가공 없이 저장·비교하고, URL 정규화는 향후 과제로 분리해 도입 시 '정규화 URL' 컬럼을 추가하는 계획으로 정리(7장) / 2026-12-17 PR #14 사용자 결정 반영 — 로그인·인증 코드 이력 보존 확정, `RssCollectingLog` 수집 건수·소요 시간 컬럼 추가, `Scrap.news_id`·`Comment.parent_comment_id` FK 전환과 이력·로그 테이블 스냅샷 원칙 정리, `NewsLetterLog` 유일성 미적용·`archive_id` 인덱스, 로그인 잠금 판정 기준(`last_failed_at`), 인증 코드 발급 횟수 산정 방식, `NewsLetterArchive` 회차 속성·발송 뉴스 건수 기준, 뉴스 삭제 상태 미도입, 인덱스 보완 및 7장 미결 과제 정리 / 2026-12-17 정합성 검토 보완 — `RssResource`의 `topic_id` 컬럼 누락 추가, AuthCode 용어를 인증 코드로 통일 / 2026-12-17 데이터베이스 설계서 초안 작성 — 설계 개요 및 아키텍처 원칙, 도메인별 엔티티 관계 요약, 엔티티 상세 명세(컬럼·타입·제약조건), 유니크 제약조건 및 인덱스 설계, 삭제 및 데이터 보존 정책
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
@@ -398,4 +399,3 @@
 | 수집 이력 | `RssCollectingLog.elapsed_time`의 단위(밀리초(ms) 등) | 구현 단계에서 확정 |
 | 초기 데이터 | `Topic`·`Role`의 `code`를 API·화면 식별자로 노출할지 여부(내부 참조는 `topic_id`·`role_id` 사용) | 2026-12-17 사용자 확정: **API 명세서 작성 단계에서 결정**한다. 결정 전까지 DB는 `code`를 업무 키로 두고 내부 참조는 대리 식별자를 쓴다(3.1·3.2절) |
 | 운영 | 장기 이력 로그의 데이터 보관 주기·파티셔닝 적용 시점 | 운영 단계 검토(5.4절) |
-
