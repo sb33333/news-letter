@@ -2,8 +2,8 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-18
-- 최근 변경: 2026-12-18 공통 오류 응답 정책 변경 — 오류 상황별 HTTP 상태 코드 반환 및 응답 본문에 발생한 오류 코드 포함(RV-026·RV-031 갱신)
+- 기준일: 2026-12-19
+- 최근 변경: 2026-12-19 문서 검토 반영 — 2.2절 관리자 액터 설명을 액터 정의서·`FR-ADMIN-002`(RSS 수집 현황 조회는 콘텐츠 관리자·인프라 관리자 공동 사용, RV-002)와 일치하도록 정리
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -29,8 +29,8 @@
 
 | 액터 ID | 액터명 | 설명 |
 |---|---|---|
-| ACT-003 | 콘텐츠 관리자 | 뉴스 공개 상태, RSS 출처, 댓글 및 회원 현황 등 콘텐츠 운영 기능을 관리하는 관리자 |
-| ACT-004 | 인프라 관리자 | RSS 뉴스 수집 주기와 RSS 수집 결과·현황 등 시스템 운영 관련 기능을 관리하는 관리자 |
+| ACT-003 | 콘텐츠 관리자 | 뉴스 공개 상태, RSS 출처, 댓글 및 회원 현황 등 콘텐츠 운영 기능을 관리하고 RSS 수집 현황을 조회하는 관리자 |
+| ACT-004 | 인프라 관리자 | RSS 수집 주기를 설정하고 RSS 수집 결과·현황을 조회하는 관리자 |
 
 ### 2.3 외부 시스템 및 실행 주체
 
