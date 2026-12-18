@@ -3,6 +3,7 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
+- 기준일: 2026-12-19
 - 최근 변경: 2026-12-19 문서 수정 지침(`docs/AGENTS.md`) 반영 — 지난 이력을 지우고 최근 변경만 기록하며, `Role` 초기 데이터 설명을 확정 권한(`FR-ADMIN-002`, RV-002 — RSS 수집 현황 조회는 `CONTENT_ADMIN`·`INFRA_ADMIN` 공동 사용)과 일치하도록 정리
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
