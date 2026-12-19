@@ -3,7 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
 - 기준일: 2026-12-19
-- 최근 변경: 2026-12-19 문서 검토 반영 — 2.2절 관리자 액터 설명을 액터 정의서·`FR-ADMIN-002`(RSS 수집 현황 조회는 콘텐츠 관리자·인프라 관리자 공동 사용, RV-002)와 일치하도록 정리
+- 최근 변경: 2026-12-19 예외 흐름 상태 코드 결정 반영 — 5장 설계 단계 확정 사항의 API 항목을 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`)으로 보완
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -211,7 +211,7 @@
 | 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, docs/03-design/architecture.md 모듈 설계 특이사항 8항 |
 | 세션·토큰 무효화 정합 | 회원 정보 삭제와 세션 무효화의 순서·보상 기준, 토큰 사용 시 처리 | 별도 검토 예정 (RV-023) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
 | 운영·감사 로그 | 로그·관리자 작업 이력에 이메일 대신 회원 고유 식별 키 기록 | 결정 완료 (RV-025) | NFR-SEC-002, actor-definition.md 5장 8항 |
-| 오류 응답 코드 | 상황에 맞는 HTTP 상태 코드(잘못된 입력 400·인증 401·인가 403·자원 없음 404·충돌 409·서버 오류 500/503)를 반환하고 응답 본문에 발생한 오류 코드를 포함 | 결정 완료 (2026-12-18, 기존 RV-026·RV-031 정책 갱신) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
+| 오류 응답 코드 | 상황에 맞는 HTTP 상태 코드(잘못된 입력 400·인증 401·인가 403·자원 없음 404·충돌 409·서버 오류 500/503)를 반환하고 응답 본문에 발생한 오류 코드를 포함 | 결정 완료 (2026-12-18, 기존 RV-026·RV-031 정책 갱신, 2026-12-19 9.1절 표 기준 유지·세부 매핑은 API 설계 단계로 이관) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
 | 뉴스 발행일 필터 | 목록 최초 진입 시 1개월 전부터 현재까지 발행일 필터를 MVP에 포함하고, 사용자가 변경한 조건을 적용 | 결정 완료 (RV-028) | FR-NEWS-003, UC-NEWS-003, project-scope.md 2.2·3.1·5.1, project-overview.md 3.1·4.3 |
 | 비공개 댓글 목록 출력 항목 | 비공개 댓글 목록에 댓글 내용을 포함해 비공개 처리일·작성자 정보·뉴스 제목·비공개 처리 사유와 함께 출력 (댓글은 MVP 제외) | 결정 완료 (RV-027) | FR-COMMENT-005, UC-COMMENT-006 |
 | 댓글 작성자 정보 조회 | 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈 공개 인터페이스 호출로 회원 정보를 조회 (댓글 기능 도입 시 적용) | 결정 완료 (RV-029) | FR-COMMENT-001, UC-COMMENT-001, docs/03-design/architecture.md |
@@ -230,7 +230,7 @@
 | 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `code`(업무 식별자)·`id`(대리 식별자) 구조 확정, 명칭(`topic_desc`·`role_desc`) 유니크 없음, `code`의 API·화면 노출은 API 명세 작성 단계에서 결정 | 결정 완료 (RV-043, `code` 노출 시점만 API 명세 단계로 이관) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
 | 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·7장 |
 | 뉴스 주제 | 초기 뉴스 주제 6건과 기본 역할 3건의 항목·명칭·코드 확정, 주제 사용 여부(활성) 플래그는 두지 않음, 관리자 계정·역할 등록은 DB 직접 입력 | 결정 완료 (RV-043) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/database-design.md 6장 |
-| API | 인증·인가 오류 응답 본문의 내부 오류 코드와 메시지 형식 | 설계 단계 확정 | NFR-SEC-001 |
+| API | 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`) | 설계 단계 확정 | NFR-SEC-001, use-case-specification.md 9.1절 |
 
 ## 6. 다음 단계 산출물
 
