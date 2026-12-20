@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-19
-- 최근 변경: 2026-12-19 문서 수정 지침(`docs/AGENTS.md`) 반영 — 지난 이력을 지우고 최근 변경만 기록하며, `Role` 초기 데이터 설명을 확정 권한(`FR-ADMIN-002`, RV-002 — RSS 수집 현황 조회는 `CONTENT_ADMIN`·`INFRA_ADMIN` 공동 사용)과 일치하도록 정리
+- 기준일: 2026-12-20
+- 최근 변경: 2026-12-20 뉴스 삭제 MVP 제외에 따라 `News.status` 값에 삭제 상태를 명명하지 않도록 3.4절 `status` 비고와 7장 삭제 상태 표기 항목을 `status` 값 확장 또는 `deleted` 컬럼 추가 검토로 정리
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
@@ -190,11 +190,11 @@
 | `news_thumbnail` | 뉴스 썸네일 URL | `문자열(200)` | `NULL` 허용 |
 | `news_issue_date` | 뉴스 발행일시 | `timestamp` | `NULL` 허용 (원문 시간 정보 부재 시 일자 기준 저장). `NULL` 값의 정렬·필터 기준은 향후 과제(7장) |
 | `url` | 원문 URL | `문자열(200)` | `NOT NULL`, `UNIQUE` (수집된 원문 URL을 가공 없이 그대로 저장하고 그 문자열로 중복을 판별한다. URL 정규화는 MVP 범위에서 제외한 향후 과제이며, 도입 시 '정규화 URL' 컬럼을 추가해 그 값으로 비교한다 — 7장, `FR-RSS-002`, `RV-037`) |
-| `status` | 공개 여부 | `number(1)` | `NOT NULL` (`1`: 공개/PUBLISHED, `0`: 비공개). 뉴스 삭제는 MVP 제외이며, 삭제 상태를 도입할 때 `status` 값 확장(`2`: 삭제) 또는 `deleted` 컬럼 추가 방식을 검토한다(7장) |
+| `status` | 공개 여부 | `number(1)` | `NOT NULL` (`1`: 공개/PUBLISHED, `0`: 비공개). 뉴스 삭제는 MVP 제외이며, 삭제 상태를 도입할 때 `status` 값 확장 또는 `deleted` 컬럼 추가 방식을 검토한다(7장) |
 | `created_at` | 생성일시 | `timestamp` | `NOT NULL` |
 | `updated_at` | 수정일시 | `timestamp` | `NOT NULL` |
 
-> **뉴스 삭제 (MVP 제외)**: `News`의 삭제 기능은 MVP 범위에서 제외하고 공개/비공개 상태로 운영한다(`FR-NEWS-002`, `docs/01-planning/project-scope.md` 3.2). 삭제 상태를 도입할 때는 상태 표기 방식(`status` 3값 또는 `status` + `deleted` 컬럼)과 `Scrap` 등 연관 데이터 정리 정책을 함께 정한다(7장).
+> **뉴스 삭제 (MVP 제외)**: `News`의 삭제 기능은 MVP 범위에서 제외하고 공개/비공개 상태로 운영한다(`FR-NEWS-002`, `docs/01-planning/project-scope.md` 3.2). 삭제 상태를 도입할 때는 상태 표기 방식(`status` 값 확장 또는 `status` + `deleted` 컬럼)과 `Scrap` 등 연관 데이터 정리 정책을 함께 정한다(7장).
 
 #### `Scrap` (회원별 뉴스 스크랩)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -392,7 +392,7 @@
 | 구분 | 미결 사항 | 현재 상태 |
 | :--- | :--- | :--- |
 | 댓글 | 비공개 처리 정보(비공개 처리일·비공개 처리 사유) 저장 위치 — `Comment` 컬럼 추가 vs 별도 비공개 처리 이력 엔티티 | 저장 필요성은 확정(`FR-COMMENT-005`, `UC-COMMENT-006`). 저장 위치는 미결이며 댓글 기능 도입 시 확정 |
-| 뉴스 | 삭제 상태 표기 방식 — `status` 3값(`0` 공개·`1` 비공개·`2` 삭제) vs `status` 2값 + `deleted` 컬럼(`0` 미삭제·`1` 삭제) | 뉴스 삭제 기능은 MVP 제외. 향후 도입 시 확정하고, `Scrap` 등 연관 데이터 정리 정책도 함께 정한다 |
+| 뉴스 | 삭제 상태 표기 방식 — `status` 값 확장 vs `status` 2값(`1` 공개·`0` 비공개) + `deleted` 컬럼(`0` 미삭제·`1` 삭제) | 뉴스 삭제 기능은 MVP 제외. 향후 도입 시 확정하고, `Scrap` 등 연관 데이터 정리 정책도 함께 정한다 |
 | 뉴스 | `News.news_issue_date`가 `NULL`인 뉴스의 정렬·필터 기준 | 향후 과제 |
 | 뉴스 | URL 정규화(스킴·호스트 소문자화, `utm_*` 등 트래킹 쿼리 파라미터 제거) 도입 시점과 '정규화 URL' 컬럼 | 2026-12-17 사용자 확정으로 MVP는 원문 URL을 가공 없이 저장·비교하고 정규화는 향후 과제로 분리(`FR-RSS-002`, `RV-007`·`RV-037`). 도입 시 `normalized_url` 유니크 컬럼을 추가해 그 값으로 중복 판별 |
 | 뉴스레터 | 발행 회차의 제목·상태 등 추가 속성 필요 여부, 회차 삭제 정책(회차 삭제 유스케이스 없음) | 미정. `NewsLetterArchiveNews.archive_id`는 모듈 내부 FK이므로 회차 삭제 시 선행 삭제 필요 |
