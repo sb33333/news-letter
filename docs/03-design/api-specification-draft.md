@@ -4,7 +4,7 @@
 - 문서 단계: 설계
 - 문서 상태: 초안
 - 기준일: 2026-12-25
-- 최근 변경: 2026-12-25 API-001~026 상세 명세의 인증·허용 역할 및 요구사항·유스케이스 연결 반영
+- 최근 변경: 2026-12-25 Long 식별자 문자열 직렬화 및 목록 API 고정 정렬 순서 반영
 - 관련 문서: `docs/03-design/api-specification.md`, `docs/03-design/architecture.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
 > 이 문서는 기존 `api-specification.md`를 변경하지 않고 새로 작성하는 구조 초안이다. 기존 명세에 기재된 엔드포인트를 목록으로 옮겼으며, 인증 방식·역할·필드·세부 상태 코드 등 미확정 사항은 확정값으로 간주하지 않는다. `[확인 필요]` 항목은 설계 결정 후 갱신한다.
@@ -45,11 +45,11 @@
 | 기능 | 비인증 | USER | CONTENT_ADMIN | INFRA_ADMIN | 비고 |
 |---|---:|---:|---:|---:|---|
 | 회원 가입·로그인 | 허용 후보 | 해당 없음 | 확인 필요 | 확인 필요 | 관리자 계정 생성 정책 확인 필요 |
-| 본인 정보 수정·탈퇴·로그아웃 | 거부 | 허용 후보 | 확인 필요 | 확인 필요 | 관리자 계정에도 동일 정책인지 확인 필요 |
+| 본인 정보 수정·탈퇴·로그아웃 | 거부 | 허용 후보 | 확인 필요 | 확인 필요 | 로그아웃은 `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN` 공통 엔드포인트 사용 |
 | 관리자 2차 인증·로그인 | 인증 절차 | 해당 없음 | 허용 후보 | 허용 후보 | 역할별 접근 정책 확인 필요 |
 | 일반 회원 목록 조회 | 거부 | 거부 | 확인 필요 | 확인 필요 | 기존 초안에는 관리자 기능으로 기재 |
 | 뉴스 주제 목록 조회 | 허용 후보 | 허용 후보 | 허용 후보 | 허용 후보 | 공개 조회 여부 확인 필요 |
-| RSS 출처 등록·수정·활성화·삭제 | 거부 | 거부 | 확인 필요 | 확인 필요 | 역할별 책임 확정 필요 |
+| RSS 출처 등록·수정·활성화·삭제 | 거부 | 거부 | 허용 | 거부 | RSS 출처 삭제 포함, MVP 범위 |
 | RSS 수집 설정 변경 | 거부 | 거부 | 확인 필요 | 확인 필요 | 인프라 관리자 전용 여부 확인 필요 |
 | RSS 수집 현황 조회 | 거부 | 거부 | 허용 후보 | 허용 후보 | 기존 초안에는 콘텐츠·인프라 관리자 모두 가능하다고 기재 |
 | 뉴스 목록·상세 조회 | 허용 후보 | 허용 후보 | 허용 후보 | 허용 후보 | 공개 뉴스만 조회하는 API로 기재 |
@@ -64,30 +64,33 @@
 
 ### 3.1 요청·응답 기본 형식
 
-- Base URL: `[확인 필요]`
-- API 버전 경로 또는 헤더: `[확인 필요]`
-- 요청·응답 미디어 타입 및 문자 인코딩: `[확인 필요]` (JSON 사용 여부 포함)
-- 필드 네이밍 규칙: `[확인 필요]` (기존 초안에 `created_at`, `createdAt`이 혼재)
+- Base URL: `/api`
+- API 버전은 경로에 포함한다. 버전 경로 형식은 `/api/{version}`이며, 초기 버전 값은 `v1`이다. 따라서 버전이 포함된 기본 경로는 `/api/v1`이고, 아래 엔드포인트 경로 앞에 이 경로를 붙인다.
+- 요청·응답 미디어 타입 및 문자 인코딩: `application/json`, UTF-8 인코딩을 사용한다.
+- 필드 네이밍 규칙: API 요청·응답 필드는 `camelCase`를 사용한다. 데이터베이스 컬럼의 `lower_snake_case` 표기와 구분한다.
 - 알 수 없는 필드, 생략 필드, `null` 값 처리: `[확인 필요]`
 
 ### 3.2 날짜·시간 및 식별자
 
-- 날짜·시간 형식, 시간대, 정밀도: `[확인 필요]`
-- 식별자 표현 형식과 경로 변수 규칙: `[확인 필요]`
+- 날짜·시간은 UTC 기준 `Z`를 사용하고 밀리초 단위까지 표현한다. 예: `2026-12-25T12:23:00.000Z`
+- 엔티티 식별자(`Long`)는 JavaScript의 안전한 정수 정밀도 한계를 고려해 JSON 직렬화 시 문자열로 표현한다. 경로 변수로 전달하는 식별자도 십진 문자열을 사용한다.
 
 ### 3.3 페이지네이션·정렬·필터
 
-- 요청 필드: `page`, `size`를 사용한다. 페이지 번호 시작값, 기본·최대 페이지 크기는 `[확인 필요]`이다.
-- 정렬 필드 허용 목록, 방향 표현 및 기본 정렬: `[확인 필요]`
+- 요청 필드: `page`, `size`를 사용한다. 페이지 번호는 0부터 시작한다. `size` 기본값은 페이지당 10개이며 최대값은 50개이다.
+- 음수 페이지 번호 또는 마지막 페이지 범위를 넘는 페이지를 요청하면 `content`를 빈 배열로 반환한다. 서버는 전체 레코드 수와 `page`, `size`로 요청 페이지가 유효한지 먼저 판정하고, 유효하지 않으면 DB offset 조회를 실행하지 않는다. `page * size` 계산으로 인한 정수 오버플로도 발생하지 않도록 한다.
+- 목록형 API는 고정 정렬 순서를 사용하며 요청에서 `sortBy`, `sortDir`을 받지 않는다. 사용자 선택 정렬은 향후 기능으로 둔다.
 - 필터 조건과 복수 조건 조합 방식: `[확인 필요]`
 - 목록 응답 메타데이터는 아래 구조를 사용한다.
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `content` | `List<?>` | 표시할 정보 목록 |
-| `page` | `number` | 현재 페이지 번호 |
-| `size` | `number` | 한 페이지에 출력할 `content`의 개수 |
+| `page` | `number` | 요청한 페이지 번호. 0부터 시작한다. |
+| `size` | `number` | 한 페이지에 출력할 `content`의 개수. 기본값 10, 최대값 50. |
 | `totalElements` | `number` | 전체 원소 개수 |
+
+`totalPages`, `hasNext`는 `totalElements`, `page`, `size`로 산정할 수 있으므로 응답 필드로 제공하지 않는다.
 
 ### 3.4 HTTP 상태 코드 및 오류 응답
 
@@ -99,11 +102,11 @@
 {
   "code": "INVALID_INPUT",
   "message": "입력값을 확인해 주세요.",
-  "timestamp": "2026-12-24T11:28:00Z",
+  "timestamp": "2026-12-25T12:23:00.000Z",
   "traceId": "8f3c2a1b9d4e",
   "errors": [
     {
-      "field": "passwd",
+      "field": "pwd",
       "reason": "비밀번호 정책을 만족하지 않습니다."
     }
   ]
@@ -114,7 +117,7 @@
 |---|---|---|
 | `code` | 문자열 | UPPER_SNAKE_CASE 오류 코드 |
 | `message` | 문자열 | 민감한 내용을 포함하지 않는 오류 메시지 |
-| `timestamp` | 문자열(timestamp) | 오류 발생 일시. UTC `Z` 기준 |
+| `timestamp` | 문자열(timestamp) | 오류 발생 일시. UTC `Z` 기준, 밀리초 단위까지 표현 |
 | `traceId` | 문자열 | 요청 추적 식별자. 헤더 연동 규칙은 `[확인 필요]` |
 | `errors` | 객체 배열 | 필드별 오류 상세. 각 객체는 `field`, `reason`을 포함 |
 
@@ -157,10 +160,10 @@
 |---|---|---|---|---|
 | API-001 | `POST` | `/users` | 회원 가입 | 비인증 허용 후보 |
 | API-002 | `POST` | `/users/auth/login` | 회원 로그인 | 비인증 허용 후보 |
-| API-003 | `PATCH` | `/users/me` | 본인 비밀번호 변경 | `USER` 후보 |
+| API-003 | `PATCH` | `/users/me` | 회원 정보 수정 | `USER` 후보 |
 | API-004 | `POST` | `/admin/auth/code` | 관리자 2차 인증 코드 요청 | 비인증 허용 후보 |
 | API-005 | `POST` | `/admin/auth/login` | 관리자 로그인 완료 | 2차 인증 절차 후보 |
-| API-006 | `POST` | `/users/auth/logout` | 로그아웃 | 인증 필요 후보 |
+| API-006 | `POST` | `/users/auth/logout` | 사용자·관리자 공통 로그아웃 | `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN` |
 | API-007 | `DELETE` | `/users/me` | 본인 회원 탈퇴 | `USER` 후보 |
 | API-008 | `GET` | `/admin/users` | 일반 회원 목록 조회 | 관리자 역할 확인 필요 |
 | API-009 | `GET` | `/topics` | 뉴스 주제 목록 조회 | 공개 여부 확인 필요 |
@@ -168,7 +171,7 @@
 | API-011 | `GET` | `/rss/resources` | RSS 출처 목록 조회 | 관리자 역할 확인 필요 |
 | API-012 | `PATCH` | `/rss/resources/{rssResourceId}/activation` | RSS 출처 활성화 변경 | 관리자 역할 확인 필요 |
 | API-013 | `PATCH` | `/rss/resources/{rssResourceId}` | RSS 출처 정보 수정 | 관리자 역할 확인 필요 |
-| API-014 | `DELETE` | `/rss/resources/{rssResourceId}` | RSS 출처 삭제 | MVP 제외 후보, 범위 확인 필요 |
+| API-014 | `DELETE` | `/rss/resources/{rssResourceId}` | RSS 출처 삭제 | `CONTENT_ADMIN` |
 | API-015 | `PATCH` | `/rss/collect` | RSS 수집 주기 변경 | 관리자 역할 확인 필요 |
 | API-016 | `GET` | `/rss/collect/news` | RSS 수집 현황 조회 | 콘텐츠·인프라 관리자 후보 |
 | API-017 | `GET` | `/news` | 공개 뉴스 목록 조회 | 공개 허용 후보 |
@@ -253,10 +256,10 @@
 
 - [API-001 회원 가입](#api-001-회원-가입)
 - [API-002 회원 로그인](#api-002-회원-로그인)
-- [API-003 본인 비밀번호 변경](#api-003-본인-비밀번호-변경)
+- [API-003 회원 정보 수정](#api-003-회원-정보-수정)
 - [API-004 관리자 2차 인증 코드 요청](#api-004-관리자-2차-인증-코드-요청)
 - [API-005 관리자 로그인 완료](#api-005-관리자-로그인-완료)
-- [API-006 로그아웃](#api-006-로그아웃)
+- [API-006 사용자·관리자 공통 로그아웃](#api-006-사용자관리자-공통-로그아웃)
 - [API-007 본인 회원 탈퇴](#api-007-본인-회원-탈퇴)
 - [API-008 일반 회원 목록 조회](#api-008-일반-회원-목록-조회)
 - [API-009 뉴스 주제 목록 조회](#api-009-뉴스-주제-목록-조회)
@@ -314,14 +317,14 @@
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | email | 문자열 | 확인 필요 | 이메일 |
-| passwd | 문자열 | 확인 필요 | 비밀번호 |
+| pwd | 문자열 | 확인 필요 | 비밀번호 |
 | subscribe | boolean | 확인 필요 | 뉴스레터 구독 여부 |
 
 **Responses**
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 201 | 가입 성공 | userId: long; createdAt: timestamp |
+| 201 | 가입 성공 | userId: 문자열(Long 식별자); createdAt: timestamp |
 | 400 | 비밀번호 정책 위반 | INVALID_INPUT |
 | 409 | 이메일 중복 | DUPLICATED |
 
@@ -375,13 +378,13 @@
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | email | 문자열 | 확인 필요 | 이메일 |
-| passwd | 문자열 | 확인 필요 | 비밀번호 |
+| pwd | 문자열 | 확인 필요 | 비밀번호 |
 
 **Responses**
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 로그인 성공 | userId: long; attemptAt: timestamp |
+| 200 | 로그인 성공 | userId: 문자열(Long 식별자); attemptAt: timestamp |
 | 401 | 회원 정보 없음 또는 비밀번호 불일치 | AUTHENTICATION_FAILED; cause: 문자열 |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED; cause: 문자열 |
 
@@ -401,13 +404,13 @@
 
 - 요구사항: FR-AUTH-001; 유스케이스: UC-AUTH-001
 
-### API-003 본인 비밀번호 변경
+### API-003 회원 정보 수정
 
 - 메서드 / 경로: `PATCH /users/me`
 
 | 항목 | 내용 |
 | --- | --- |
-| 목적 | 회원 비밀번호를 변경한다. |
+| 목적 | 회원 정보를 수정한다. 현재 요청 본문으로 변경하는 정보는 비밀번호이다. |
 | 인증 | 필요 |
 | 허용 역할 | USER (일반 회원) |
 | 멱등성 | [확인 필요] |
@@ -434,17 +437,17 @@
 
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| passwd | 문자열 | 확인 필요 | 현재 비밀번호 |
-| newPasswd | 문자열 | 확인 필요 | 신규 비밀번호 |
+| pwd | 문자열 | 확인 필요 | 현재 비밀번호 |
+| newPwd | 문자열 | 확인 필요 | 신규 비밀번호 |
 
 **Responses**
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 수정 성공 | userId: long; updatedAt: timestamp |
-| 400 | 현재 비밀번호 불일치 | cause: 문자열 |
-| 400 | 신규 비밀번호 정책 위반 | cause: 문자열 |
-| 400 | 신규 비밀번호가 이전 비밀번호와 동일 | cause: 문자열 |
+| 200 | 수정 성공 | userId: 문자열(Long 식별자); updatedAt: timestamp |
+| 400 | 현재 비밀번호 불일치 | INVALID_INPUT |
+| 400 | 신규 비밀번호 정책 위반 | INVALID_INPUT |
+| 400 | 신규 비밀번호가 이전 비밀번호와 동일 | INVALID_INPUT |
 
 **요청 예시**
 
@@ -496,7 +499,7 @@
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | email | 문자열 | 확인 필요 | 이메일 |
-| passwd | 문자열 | 확인 필요 | 비밀번호 |
+| pwd | 문자열 | 확인 필요 | 비밀번호 |
 
 **Responses**
 
@@ -564,7 +567,7 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 로그인 성공 | userId: long; attemptAt: timestamp |
+| 200 | 로그인 성공 | userId: 문자열(Long 식별자); attemptAt: timestamp |
 | 401 | 이메일 미등록 | 오류 코드 확인 필요 |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED |
 | 401 | 인증 코드 불일치 또는 만료 | 오류 코드 확인 필요 |
@@ -585,13 +588,13 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 - 요구사항: FR-AUTH-003; 유스케이스: UC-AUTH-002
 
-### API-006 로그아웃
+### API-006 사용자·관리자 공통 로그아웃
 
 - 메서드 / 경로: `POST /users/auth/logout`
 
 | 항목 | 내용 |
 | --- | --- |
-| 목적 | 인증을 해제하고 세션 연결을 해제한다. |
+| 목적 | 일반 회원과 관리자 계정의 인증을 해제하고 현재 인증 세션을 종료한다. `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`이 공통으로 사용한다. |
 | 인증 | 필요 |
 | 허용 역할 | USER, CONTENT_ADMIN, INFRA_ADMIN |
 | 멱등성 | [확인 필요] |
@@ -676,7 +679,7 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| passwd | 문자열 | 확인 필요 | 비밀번호 |
+| pwd | 문자열 | 확인 필요 | 비밀번호 |
 
 **Responses**
 
@@ -723,8 +726,8 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 
 **Headers**
 
@@ -756,7 +759,7 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 **검증 및 상태 변화**
 
-페이지 응답은 공통 페이징 메타데이터를 사용한다.
+페이지 응답은 공통 페이징 메타데이터를 사용한다. 회원 목록은 가입일시(`createdAt`) 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -813,7 +816,7 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 **검증 및 상태 변화**
 
-[세부 검증 규칙 및 상태 변화 확인 필요]
+뉴스 주제 목록은 사전 등록 순서(`topicId` 오름차순)로 정렬한다.
 
 **관련 유스케이스**
 
@@ -859,7 +862,7 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 201 | 등록 성공 | rssResourceId: long; createdAt: timestamp |
+| 201 | 등록 성공 | rssResourceId: 문자열(Long 식별자); createdAt: timestamp |
 | 400 | URL 형식 오류 | INVALID_INPUT |
 | 401 | 미인증 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
@@ -902,10 +905,8 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
-| sortBy | 문자열 | 확인 필요 | 정렬 기준 컬럼 |
-| sortDir | number | 확인 필요 | 0 오름차순, 1 내림차순 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 
 **Headers**
 
@@ -923,7 +924,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | RSS 출처 목록 조회 | content 원소: rssResourceId(long), url(문자열), topicId(long), active(boolean), createdAt(timestamp), updatedAt(timestamp), collectedCount(number); 페이징 메타데이터 |
+| 200 | RSS 출처 목록 조회 | content 원소: rssResourceId(문자열, Long 식별자), url(문자열), topicId(문자열, Long 식별자), active(boolean), createdAt(timestamp), updatedAt(timestamp), collectedCount(number); `content`, `page`, `size`, `totalElements` |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -937,7 +938,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-정렬 허용 컬럼과 기본값은 확인 필요.
+RSS 출처 목록은 등록일시(`createdAt`) 내림차순, 동률이면 `rssResourceId` 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -982,7 +983,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 수정 완료 | updatedAt: timestamp; rssResourceId: long; active: boolean |
+| 200 | 수정 완료 | updatedAt: timestamp; rssResourceId: 문자열(Long 식별자); active: boolean |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1036,13 +1037,13 @@ topicCode를 서버에서 topicId로 변환한다.
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | url | 문자열 | 확인 필요 | RSS 출처 주소 |
-| code | 문자열 | 확인 필요 | 뉴스 주제 코드 |
+| topicCode | 문자열 | 확인 필요 | 뉴스 주제 코드 |
 
 **Responses**
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 수정 완료 | rssResourceId: long; updatedAt: timestamp |
+| 200 | 수정 완료 | rssResourceId: 문자열(Long 식별자); updatedAt: timestamp |
 | 400 | URL 형식 오류 | INVALID_INPUT |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
@@ -1059,7 +1060,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-기존 텍스트는 수정 요청 필드명을 code로, 등록 API의 비고는 topicCode로 표기한다. 요청 필드명 확인 필요.
+뉴스 주제 코드 요청 필드명은 등록 API와 동일한 `topicCode`를 사용한다. 서버는 `topicCode`를 내부 뉴스 주제 식별자 `topicId`로 변환한다.
 
 **관련 유스케이스**
 
@@ -1104,7 +1105,10 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 미정 | 미정 | 응답 및 오류 명세 없음 |
+| 200 | RSS 출처 논리 삭제 성공 | deleted(boolean, true); updatedAt(timestamp, 현재 시각) |
+| 401 | 미인증 사용자 | UNAUTHENTICATED |
+| 403 | 권한 부족 | UNAUTHORIZED |
+| 404 | RSS 출처가 없거나 이미 삭제됨 | RESOURCE_MISSING |
 
 **요청 예시**
 
@@ -1116,7 +1120,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-기존 내용에서 MVP 제외로 표시됨. 삭제 상태 표현과 실제 응답 계약은 미정.
+RSS 출처를 논리 삭제한다. 삭제 성공 시 `deleted: true`와 수정 시각 `updatedAt`을 반환한다. 등록되지 않았거나 이미 삭제된 RSS 출처는 `404 RESOURCE_MISSING`을 반환한다.
 
 **관련 유스케이스**
 
@@ -1204,10 +1208,8 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| sortBy | 문자열 | 확인 필요 | 정렬 기준 컬럼 |
-| sortDir | number | 확인 필요 | 0 오름차순, 1 내림차순 |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 
 **Headers**
 
@@ -1225,7 +1227,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 뉴스 수집 현황 조회 | content 원소: url(문자열), createdAt(timestamp), success(boolean), collectedCount(number), causeOfFailure(문자열), elapsedTime(number); 페이징 메타데이터 |
+| 200 | 뉴스 수집 현황 조회 | content 원소: rssResourceId(문자열, Long 식별자), url(문자열), createdAt(timestamp), success(boolean), collectedCount(number), causeOfFailure(문자열), elapsedTime(number); `content`, `page`, `size`, `totalElements` |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1239,7 +1241,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-[세부 검증 규칙 및 상태 변화 확인 필요]
+수집 현황은 수집일시(`createdAt`) 내림차순, 동률이면 `rssResourceId` 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -1267,10 +1269,8 @@ topicCode를 서버에서 topicId로 변환한다.
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | topicCode | 문자열 배열 | 선택 | 복수 개 뉴스 주제 코드 |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
-| sortBy | 문자열 | 확인 필요 | 정렬 기준 컬럼 |
-| sortDir | number | 확인 필요 | 0 오름차순, 1 내림차순 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 
 **Headers**
 
@@ -1288,7 +1288,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 공개 뉴스 목록 조회 | content 원소: newsTitle(문자열), newsThumbnail(문자열 URL), newsSummary(문자열), newsIssueDate(timestamp), topicCode(문자열), scrapped(boolean); 페이징 메타데이터 |
+| 200 | 공개 뉴스 목록 조회 | content 원소: newsId(문자열, Long 식별자), newsTitle(문자열), newsThumbnail(문자열 URL), newsSummary(문자열), newsIssueDate(timestamp), createdAt(timestamp), topicCode(문자열), scrapped(boolean); `content`, `page`, `size`, `totalElements` |
 
 **요청 예시**
 
@@ -1300,7 +1300,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-scrapped 값의 비인증 사용자 처리 및 정렬 기준은 확인 필요.
+scrapped 값의 비인증 사용자 처리 기준은 확인 필요. 뉴스 목록은 `newsIssueDate` 내림차순, 동률이면 `createdAt` 내림차순, 다시 동률이면 `newsId` 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -1346,7 +1346,7 @@ scrapped 값의 비인증 사용자 처리 및 정렬 기준은 확인 필요.
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 뉴스 상세 정보 조회 | newsTitle(문자열), newsSummary(문자열), newsDetail(문자열), newsIssueDate(timestamp), url(문자열), scrapped(boolean) |
-| 403 | 비공개 뉴스 | UNAUTHORIZED |
+| 403 | 비공개 뉴스이며 요청자가 콘텐츠 관리자가 아님 (비회원 포함) | UNAUTHORIZED |
 | 404 | 뉴스 없음 | RESOURCE_MISSING |
 
 **요청 예시**
@@ -1387,10 +1387,8 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | topicCode | 문자열 배열 | 선택 | 복수 주제 코드 |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
-| sortBy | 문자열 | 확인 필요 | 정렬 기준 컬럼 |
-| sortDir | number(1) | 확인 필요 | 0 오름차순, 1 내림차순 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 | status | number | 선택 | 0 비공개, 1 공개 |
 
 **Headers**
@@ -1409,7 +1407,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 뉴스 목록 조회 | content 원소: newsTitle(문자열), createdAt(timestamp, 뉴스 수집 일시), status(number, 0 비공개·1 공개); 페이징 메타데이터 |
+| 200 | 뉴스 목록 조회 | content 원소: newsId(문자열, Long 식별자), newsTitle(문자열), createdAt(timestamp, 뉴스 수집 일시), newsIssueDate(timestamp), status(number, 0 비공개·1 공개); `content`, `page`, `size`, `totalElements` |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1423,7 +1421,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 **검증 및 상태 변화**
 
-[세부 검증 규칙 및 상태 변화 확인 필요]
+뉴스 관리 목록은 수집일시(`createdAt`) 내림차순, 동률이면 발행일시(`newsIssueDate`) 내림차순, 다시 동률이면 `newsId` 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -1468,7 +1466,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 상태 변경 성공 | newsId: long; updatedAt: timestamp; status: number |
+| 200 | 상태 변경 성공 | newsId: 문자열(Long 식별자); updatedAt: timestamp; status: number |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1527,8 +1525,8 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 201 | 스크랩 등록 완료 | scrapId: long; createdAt: timestamp |
-| 200 | 이미 스크랩된 기사 | scrapId: long; createdAt: timestamp |
+| 201 | 스크랩 등록 완료 | scrapId: 문자열(Long 식별자); createdAt: timestamp |
+| 200 | 이미 스크랩된 기사 | scrapId: 문자열(Long 식별자); createdAt: timestamp |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 | 404 | 뉴스 없음 | RESOURCE_MISSING |
@@ -1589,7 +1587,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 스크랩 삭제 완료 | deletedAt: timestamp |
-| 200 | 스크랩하지 않은 기사 | deletedAt: timestamp |
+| 200 | 이미 스크랩하지 않은 기사 (멱등 처리) | deletedAt: null |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1630,10 +1628,8 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| page | number | 확인 필요 | 페이지 번호 |
-| size | number | 확인 필요 | 페이지 크기 |
-| sortBy | 문자열 | 확인 필요 | 정렬할 컬럼 이름 |
-| sortDir | number(1) | 확인 필요 | 0 오름차순, 1 내림차순 |
+| page | number | 선택 | 페이지 번호 (0부터 시작) |
+| size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
 
 **Headers**
 
@@ -1651,7 +1647,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 스크랩 뉴스 목록 조회 | content 원소: newsTitle(문자열), newsIssueDate(timestamp), createdAt(timestamp, 스크랩 등록 시각), newsId(long), url(문자열); 페이징 메타데이터 |
+| 200 | 스크랩 뉴스 목록 조회 | content 원소: newsTitle(문자열), newsIssueDate(timestamp), createdAt(timestamp, 스크랩 등록 시각), newsId(문자열, Long 식별자), url(문자열); `content`, `page`, `size`, `totalElements` |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1665,7 +1661,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 **검증 및 상태 변화**
 
-[세부 검증 규칙 및 상태 변화 확인 필요]
+스크랩 목록은 등록일시(`createdAt`) 내림차순, 동률이면 `newsId` 내림차순으로 정렬한다.
 
 **관련 유스케이스**
 
@@ -1710,7 +1706,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 구독 여부 변경 성공 | userId: long; subscribe: boolean; updatedAt: timestamp |
+| 200 | 구독 여부 변경 성공 | userId: 문자열(Long 식별자); subscribe: boolean; updatedAt: timestamp |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -1827,7 +1823,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 구독 취소 완료 | userId: long; subscribe: boolean(false 수신 거부); updatedAt: timestamp |
+| 200 | 구독 취소 완료 | userId: 문자열(Long 식별자); subscribe: boolean(false 수신 거부); updatedAt: timestamp |
 
 **요청 예시**
 
