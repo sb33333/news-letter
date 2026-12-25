@@ -2,14 +2,14 @@
 (API Specification)
 
 - 문서 단계: 설계
-- 문서 상태: 작성 예정
-- 기준일: 2026-12-19
-- 최근 변경: 2026-12-19 문서 메타데이터 템플릿(`docs/AGENTS.md`) 적용 — 최근 변경 항목 추가
-- 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
+- 문서 상태: 작성 중
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 초안(draft)이 추가되어 문서 상태를 `작성 예정`에서 `작성 중`으로 갱신하고 머리말을 `## 작성 현황`으로 정리, 초안 오탈자 2건 정정
+- 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`, `docs/03-design/api-specification-draft.md`
 
-## 작성 예정
+## 작성 현황
 
-REST API 목록(엔드포인트, 요청·응답 형식, 오류 코드)과 인증·권한 규칙 등 API 설계 내용을 작성할 예정입니다.
+REST API 목록(엔드포인트, 요청·응답 형식, 오류 코드)과 인증·권한 규칙 등 API 설계 내용을 작성 중이며, 아래 초안(draft)은 작성 중인 내용입니다.
 
 
 
@@ -118,7 +118,7 @@ passwd | 문자열 | 비밀번호
 	cause | 문자열 | 오류 상태를 설명하는 문자열. 로그인 차단 상태 안내.
 
 인증 코드 발급으로부터 30초 미경과로 인한 발송 제한(429)
-최근 10분 동인 안증 코드 발급 횟수가 5회 도달 (429)
+최근 10분 동안 인증 코드 발급 횟수가 5회 도달 (429)
 
 
 
@@ -240,7 +240,7 @@ query parameter
 	pageNo | number | 페이지 번호
 	pageSize | number | 페이지 크기
 	sortBy | 문자열 | 정렬 기준 컬럼
-	sortDir | number | 0 오름차순, 1 내림차
+	sortDir | number | 0 오름차순, 1 내림차순
 
 응답
 RSS 출처 목록 조회(200)

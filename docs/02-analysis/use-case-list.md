@@ -2,8 +2,8 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-25
-- 최근 변경: 2026-12-25 회원 현황 조회 결정의 이메일 원문 노출 반영
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 Topic·Role 업무 식별자 컬럼명(`topic_code`·`role_code`) 반영, 6장 설계 산출물에 API 명세 초안(`docs/03-design/api-specification-draft.md`) 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -227,7 +227,7 @@
 | 인증 코드 발급 횟수 | 발급 이력으로 10분 슬라이딩 윈도우 5회·마지막 발급 30초 제한 산정 | 결정 완료 (RV-040) | FR-AUTH-003, UC-AUTH-002 |
 | 발행 회차·발송 건수 | `NewsLetterArchive.created_at`은 레코드 생성일시, 발송일시는 `NewsLetterLog`, 노출 순서는 회차 내 유일, 공개 뉴스 0건 미발송·1~10건 전체 포함 | 결정 완료 (RV-041) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스 삭제 상태 | 뉴스 삭제는 MVP 제외, 향후 `status` 값 확장 또는 `deleted` 컬럼 추가 방식 검토 | 결정 완료 (RV-042) | FR-NEWS-002, docs/03-design/database-design.md |
-| 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `code`(업무 식별자)·`id`(대리 식별자) 구조 확정, 명칭(`topic_desc`·`role_desc`) 유니크 없음, `code`의 API·화면 노출은 API 명세 작성 단계에서 결정 | 결정 완료 (RV-043, `code` 노출 시점만 API 명세 단계로 이관) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `topic_code`·`role_code`(업무 식별자)·`topic_id`·`role_id`(대리 식별자) 구조 확정(2026-12-25 컬럼명 변경), 명칭(`topic_desc`·`role_desc`) 유니크 없음, Topic API 필드는 `topicCode`로 확정(2026-12-25), `Role.role_code`의 API·화면 노출은 API 설계에서 결정 | 결정 완료 (RV-043, 2026-12-25 갱신) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
 | 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·7장 |
 | 뉴스 주제 | 초기 뉴스 주제 6건과 기본 역할 3건의 항목·명칭·코드 확정, 주제 사용 여부(활성) 플래그는 두지 않음, 관리자 계정·역할 등록은 DB 직접 입력 | 결정 완료 (RV-043) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/database-design.md 6장 |
 | API | 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`) | 설계 단계 확정 | NFR-SEC-001, use-case-specification.md 9.1절 |
@@ -239,7 +239,7 @@
 1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/02-analysis/use-case-specification.md`, MVP 제외 기능은 `docs/02-analysis/deferred-features-use-case.md`)
 2. **요구사항 추적 매트릭스(RTM)**: 기능 요구사항, 유스케이스, 향후 설계 요소 및 테스트 케이스 간의 추적 관계를 관리한다. (작성 예정)
 3. **도메인 모델 및 데이터 모델**: 상세 유스케이스에서 도출된 핵심 개념과 데이터 관계를 정리한다. (작성 중: `docs/03-design/database-design.md`의 도메인별 엔티티 관계 요약·엔티티 상세 명세)
-4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md` 작성 중, API 명세서·클래스 설계서는 작성 예정)
+4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md`·`docs/03-design/api-specification.md` 작성 중, `docs/03-design/api-specification-draft.md` 초안 작성 중, 클래스 설계서는 작성 예정)
 
 ## 7. 문서 관리 원칙
 

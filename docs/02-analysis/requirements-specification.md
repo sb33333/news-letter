@@ -2,8 +2,8 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (RV-001 ~ RV-044 결정 반영, RV-023만 별도 검토 예정)
-- 기준일: 2026-12-25
-- 최근 변경: 2026-12-25 FR-ADMIN-003 회원 현황 조회 시 이메일 원문 노출로 변경
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 Topic·Role 업무 식별자 컬럼명(`topic_code`·`role_code`) 및 Topic API 필드(`topicCode`) 확정 반영
 - 요구사항 ID: `FR-{DOMAIN}-{번호}` 형식
 
 
@@ -544,7 +544,7 @@ DevLetter의 MVP는 RSS 뉴스 수집부터 뉴스레터 콘텐츠 생성 및 �
 - **요구사항 설명**: 시스템은 뉴스 분류에 사용할 수 있는 사전 정의된 뉴스 주제 목록을 제공한다.
 - **상세 조건**
   - 뉴스 주제는 시스템에 사전 등록된 목록으로 관리한다.
-  - 각 뉴스 주제는 주제 코드(`code`)와 주제명을 가지며, 시스템 내부에서는 대리 식별자로 구분한다.
+  - 각 뉴스 주제는 주제 코드(`topic_code`)와 주제명을 가지며, 시스템 내부에서는 대리 식별자로 구분한다.
   - 시스템은 사용 가능한 뉴스 주제 목록을 조회할 수 있어야 한다.
   - RSS 출처 등록 및 수정 시 사용 가능한 뉴스 주제 중 하나를 선택할 수 있어야 한다.
   - 회원의 관심 분야 설정 시 사용 가능한 뉴스 주제를 선택할 수 있어야 한다. (향후 개선, MVP 제외)
@@ -561,7 +561,7 @@ DevLetter의 MVP는 RSS 뉴스 수집부터 뉴스레터 콘텐츠 생성 및 �
   - 회원 관심 분야 설정 기능은 향후 개선 과제로 관리하며, MVP에서는 뉴스 주제 목록을 RSS 출처 관리와 뉴스 목록 필터에만 사용한다.
   - 초기 뉴스 주제 목록은 시스템 초기 데이터로 제공한다.
   - 뉴스 주제 목록의 실제 항목과 명칭은 설계 단계에서 확정했다.
-  - 초기 뉴스 주제 목록은 6건으로 확정했다(2026-12-17, RV-043): `AI`(인공지능 (AI)), `SECURITY`(보안 (Security)), `SOFTWARE_DEV`(소프트웨어 개발 (Software Development)), `CLOUD_INFRA`(클라우드 및 인프라 (Cloud & Infrastructure)), `DATA_ENGINEERING`(데이터 기술 (Data Engineering)), `TECH_TRENDS`(IT 산업 및 기술 동향 (Tech Trends)). 주제는 코드(`code`)로 식별하고 초기 데이터는 `docs/03-design/database-design.md` 6장에 있다.
+  - 초기 뉴스 주제 목록은 6건으로 확정했다(2026-12-17, RV-043): `AI`(인공지능 (AI)), `SECURITY`(보안 (Security)), `SOFTWARE_DEV`(소프트웨어 개발 (Software Development)), `CLOUD_INFRA`(클라우드 및 인프라 (Cloud & Infrastructure)), `DATA_ENGINEERING`(데이터 기술 (Data Engineering)), `TECH_TRENDS`(IT 산업 및 기술 동향 (Tech Trends)). 주제는 코드(`topic_code`)로 식별하고 초기 데이터는 `docs/03-design/database-design.md` 6장에 있다.
 
 ### 2.7 댓글
 
@@ -733,7 +733,7 @@ DevLetter의 MVP는 RSS 뉴스 수집부터 뉴스레터 콘텐츠 생성 및 �
   - 관리자 계정 생성 및 역할 부여 기능은 MVP 범위에서 제외한다. 관리자 계정과 역할은 데이터베이스에 직접 등록하여 관리한다.
   - 역할별 권한은 RBAC 방식으로 관리한다.
   - 역할 판정은 역할 코드(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)를 기준으로 한다.
-  - 초기 역할(`Role`) 목록은 3건으로 확정했다(2026-12-17, RV-043): `USER`(일반 회원), `CONTENT_ADMIN`(콘텐츠 관리자), `INFRA_ADMIN`(인프라 관리자). 역할 명칭은 액터 정의서의 액터 명(`일반 회원`·`콘텐츠 관리자`·`인프라 관리자`)과 같게 쓴다. 역할은 코드(`code`)로 식별하고 초기 데이터는 `docs/03-design/database-design.md` 6장에 있다.
+  - 초기 역할(`Role`) 목록은 3건으로 확정했다(2026-12-17, RV-043): `USER`(일반 회원), `CONTENT_ADMIN`(콘텐츠 관리자), `INFRA_ADMIN`(인프라 관리자). 역할 명칭은 액터 정의서의 액터 명(`일반 회원`·`콘텐츠 관리자`·`인프라 관리자`)과 같게 쓴다. 역할은 코드(`role_code`)로 식별하고 초기 데이터는 `docs/03-design/database-design.md` 6장에 있다.
 
 #### FR-ADMIN-003. 회원 현황 조회
 
@@ -818,7 +818,7 @@ DevLetter의 MVP는 RSS 뉴스 수집부터 뉴스레터 콘텐츠 생성 및 �
 | 뉴스레터 | 발행 회차의 제목·상태 등 추가 속성 필요 여부와 회차 삭제 정책 |
 | 운영 | 로그 보관 기간과 접근 통제 세부 기준 (`NFR-SEC-002`) |
 | 댓글 | 댓글 기능 도입 시점과 댓글 신고 등 운영 정책, 비공개 처리일·비공개 처리 사유의 저장 위치 |
-| API | 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`), `Topic`·`Role`의 `code`를 API·화면 식별자로 노출할지 여부(API 명세서 작성 단계, RV-043) |
+| API | 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`), `Role`의 `role_code`를 API·화면 식별자로 노출할지 여부(API 명세서 작성 단계, RV-043 — `Topic` API 필드는 `topicCode`로 확정, 2026-12-25) |
 
 
 ## 5. 향후 개선 기능

@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-20
-- 최근 변경: 2026-12-20 예외 흐름 상태 코드 결정(2026-12-19) 반영 — 개별 예외 흐름·엔드포인트별 세부 HTTP 상태 코드 확정을 API 설계 단계로 이관하는 내용을 보안 및 공통 정책사항 1절에 추가
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 Topic·Role 업무 식별자 컬럼명(`topic_code`·`role_code`) 반영
 - 관련 문서: `docs/01-planning/project-scope.md`, `docs/02-analysis/requirements-specification.md`
 
 
@@ -49,7 +49,7 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 
 - **핵심 역할 및 책임**
   - 회원 정보 관리(회원 가입, 회원 정보 수정, 회원 탈퇴)
-  - 역할 관리(사용자, 관리자) — 역할은 `Role.code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분한다.
+  - 역할 관리(사용자, 관리자) — 역할은 `Role.role_code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분한다.
   - 인증/인가 관리(로그인 상태·시도 이력, 관리자 2차 인증 코드 포함)
 - **주요 소유 데이터**: `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode`
 - **비고**: 해당사항 없음
@@ -57,7 +57,7 @@ DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic
 ### 2. Topic
 
 - **핵심 역할 및 책임**
-  - 사전 정의된 뉴스 주제 목록 제공(초기 주제 6건, `Topic.code`로 주제 구분)
+  - 사전 정의된 뉴스 주제 목록 제공(초기 주제 6건, `Topic.topic_code`로 주제 구분)
   - 뉴스 주제 식별자 검증
 - **주요 소유 데이터**: `Topic`
 - **비고**: 향후 뉴스 주제 관리 기능 추가(MVP 제외)
