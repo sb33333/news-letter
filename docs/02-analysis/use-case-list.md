@@ -2,8 +2,8 @@
 
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-19
-- 최근 변경: 2026-12-19 예외 흐름 상태 코드 결정 반영 — 5장 설계 단계 확정 사항의 API 항목을 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`)으로 보완
+- 기준일: 2026-12-25
+- 최근 변경: 2026-12-25 회원 현황 조회 결정의 이메일 원문 노출 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -204,7 +204,7 @@
 | 댓글 노출 | 삭제 댓글 '삭제된 댓글입니다', 비공개 댓글 '비공개 처리된 댓글입니다'로 구분 표시 | 결정 완료 (RV-016) | FR-COMMENT-004 ~ FR-COMMENT-005, UC-COMMENT-004 ~ UC-COMMENT-005 |
 | 스크랩 멱등성 | 회원 ID + 뉴스 ID 복합 유니크, 중복 등록·재취소는 현재 상태 기준 정상 응답 | 결정 완료 (RV-017) | FR-SCRAP-001 ~ FR-SCRAP-002, UC-SCRAP-001 ~ UC-SCRAP-002 |
 | 뉴스레터 발송 실패 | 당회 미재시도, 실패 사유 기록 후 다음 회원 진행, 발송 이력은 회원·회차 단위 저장 | 결정 완료 (RV-018) | FR-LETTER-001, UC-LETTER-001 |
-| 회원 현황 조회 | 회원 ID, 마스킹 이메일, 뉴스레터 수신 여부, 가입일 노출, 가입일 최신순, 이메일 필터 | 결정 완료 (RV-019, RV-024에서 '계정 상태' 항목·필터 제거) | FR-ADMIN-003, UC-ADMIN-001 |
+| 회원 현황 조회 | 회원 ID, 이메일 원문, 뉴스레터 수신 여부, 가입일 노출, 가입일 최신순, 이메일 필터 | 결정 완료 (RV-019 갱신, RV-024에서 '계정 상태' 항목·필터 제거) | FR-ADMIN-003, UC-ADMIN-001 |
 | 회원 정보와 회원 식별 키 | 다른 모듈의 정보에는 회원 식별 키만 스냅샷으로 저장하고, 회원 삭제 시 외래키 `CASCADE` 삭제 없이 소유 모듈 공개 인터페이스로 정리 | 결정 완료 (2026-12-14 대원칙, RV-020·RV-022) | FR-MEMBER-003, FR-SCRAP-001, FR-LETTER-001, NFR-SEC-002 |
 | 뉴스레터 발송 이력 | 발송 이력에는 회원 식별 키만 저장하고 이메일 미저장, 회원 정보 삭제 후에도 개인정보 없이 이력 유지 | 결정 완료 (RV-020) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스레터 수신 설정 | 회원 탈퇴 시 `Subscription`을 NewsLetter 모듈 공개 인터페이스 호출로 삭제 | 결정 완료 (RV-021, RV-022) | FR-MEMBER-003, FR-LETTER-002, UC-MEMBER-003 |
