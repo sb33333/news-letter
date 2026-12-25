@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-20
-- 최근 변경: 2026-12-20 뉴스 삭제 MVP 제외에 따라 `News.status` 값에 삭제 상태를 명명하지 않도록 3.4절 `status` 비고와 7장 삭제 상태 표기 항목을 `status` 값 확장 또는 `deleted` 컬럼 추가 검토로 정리
+- 기준일: 2026-12-25
+- 최근 변경: 2026-12-25 Topic 도메인 코드 컬럼명을 `topic_code`로 변경하고 관련 설명·초기 데이터 표 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
@@ -30,8 +30,8 @@
    - `*Log` 등 이력·기록 성격의 테이블(`LoginLog`, `AuthCode`, `RssCollectingLog`, `NewsLetterLog`)은 같은 모듈 내부 객체를 참조하더라도 JPA 연관관계·외래키를 두지 않고 **식별자 스냅샷(비FK)으로만 보관**한다. 원본 데이터가 삭제되어도 이력은 남고, 이력 때문에 원본 삭제가 막히지 않게 하기 위함이다.
    - 그 외 모듈 내부의 매핑·종속 관계(`UserRole`→`User`·`Role`, `LoginStatus`→`User`, `Scrap`→`News`, `NewsLetterArchiveNews`→`NewsLetterArchive`, `Comment`→`Comment` 자기 참조)는 **모듈 내부 외래키(FK)** 를 사용한다. `ON DELETE CASCADE`는 두지 않고 3항·5.1절의 선행 삭제 원칙을 따른다.
 6. **마스터 데이터의 업무 식별자·대리 식별자 분리**
-   - 코드로 의미를 갖는 마스터 테이블(`Topic`, `Role`)은 **업무 식별자 `code`(문자열, `NOT NULL`, `UNIQUE`)** 와 **대리 식별자 PK**(`topic_id`, `role_id`)를 함께 둔다.
-   - 다른 테이블·모듈은 대리 식별자 값을 스냅샷으로 참조하고(2항), 권한 판정·코드 상수·초기 데이터처럼 의미가 필요한 곳은 `code` 값을 쓴다. 두 값을 섞어 참조하지 않는다.
+   - 코드로 의미를 갖는 마스터 테이블은 업무 식별자와 대리 식별자 PK를 함께 둔다. `Topic`의 업무 식별자는 `topic_code`, `Role`의 업무 식별자는 `code`이며 각각 고유하고 필수이다.
+   - 다른 테이블·모듈은 대리 식별자 값을 스냅샷으로 참조하고(2항), 권한 판정·코드 상수·초기 데이터처럼 의미가 필요한 곳은 주제는 `topic_code`, 역할은 `code` 값을 쓴다. 두 값을 섞어 참조하지 않는다.
 
 ---
 
@@ -44,7 +44,7 @@
 - `User` (1) ── (N) `AuthCode`: 관리자 2차 로그인 인증 코드 발급·만료·사용 이력 (비FK 스냅샷 참조)
 
 ### 2.2 Topic 도메인
-- `Topic`: 사전 정의 뉴스 주제 마스터. `code`로 주제 코드를 지정하고 `topic_id`는 대리 식별자로 쓴다(`RssResource`, `News`에서 `topic_id` 스냅샷 참조).
+- `Topic`: 사전 정의 뉴스 주제 마스터. `topic_code`로 주제 코드를 지정하고 `topic_id`는 대리 식별자로 쓴다(`RssResource`, `News`에서 `topic_id` 스냅샷 참조).
 
 ### 2.3 Rss 도메인
 - `RssResource` (1) ── (N) `RssCollectingLog`: RSS 출처별 피드 수집 실행 및 실패 이력 (비FK 스냅샷 참조)
@@ -141,12 +141,12 @@
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
 | :--- | :--- | :--- | :--- |
 | `topic_id` | 뉴스 주제 식별자 | `long` | `PK` (대리 식별자) |
-| `code` | 뉴스 주제 코드 | `문자열(30)` | `NOT NULL`, `UNIQUE` (`AI`, `SECURITY`, `SOFTWARE_DEV`, `CLOUD_INFRA`, `DATA_ENGINEERING`, `TECH_TRENDS`) |
+| `topic_code` | 뉴스 주제 코드 | `문자열(30)` | `NOT NULL`, `UNIQUE` (`AI`, `SECURITY`, `SOFTWARE_DEV`, `CLOUD_INFRA`, `DATA_ENGINEERING`, `TECH_TRENDS`) |
 | `topic_desc` | 뉴스 주제 명칭 | `문자열(100)` | `NOT NULL` (`인공지능 (AI)` 등 6장 초기 데이터) |
 | `created_at` | 생성일시 | `timestamp` | `NOT NULL` |
 | `updated_at` | 수정일시 | `timestamp` | `NOT NULL` |
 
-> **식별자 구조 (2026-12-17 확정)**: `topic_id`는 행을 식별하는 대리 식별자(PK)이며, `RssResource.topic_id`·`News.topic_id`가 이 값의 스냅샷을 보관한다. 주제의 업무 식별자는 `code`이며 초기 데이터와 애플리케이션 코드 상수가 같은 값을 쓴다. `topic_desc`는 화면 표시용 명칭이므로 `UNIQUE` 제약을 두지 않는다. 초기 데이터는 6장에 있다.
+> **식별자 구조 (2026-12-17 확정)**: `topic_id`는 행을 식별하는 대리 식별자(PK)이며, `RssResource.topic_id`·`News.topic_id`가 이 값의 스냅샷을 보관한다. 주제의 업무 식별자는 `topic_code`이며 초기 데이터와 애플리케이션 코드 상수가 같은 값을 쓴다. `topic_desc`는 화면 표시용 명칭이므로 `UNIQUE` 제약을 두지 않는다. 초기 데이터는 6장에 있다.
 
 ---
 
@@ -281,7 +281,7 @@
 | :--- | :--- | :--- |
 | `User` | `(email)` | 활성 계정 간 동일 이메일 중복 가입 방지 (탈퇴 시 물리 삭제로 재가입 허용) |
 | `Role` | `(code)` | 역할 코드 중복 방지 — 권한 판정 기준 값의 유일성 보장 |
-| `Topic` | `(code)` | 뉴스 주제 코드 중복 방지 — 주제 식별 기준 값의 유일성 보장 |
+| `Topic` | `(topic_code)` | 뉴스 주제 코드 중복 방지 — 주제 식별 기준 값의 유일성 보장 |
 | `UserRole` | `(user_id, role_id)` | 동일 회원에게 동일 역할 중복 부여 방지 |
 | `LoginStatus` | `(user_id)` | 회원당 단일 로그인 상태 레코드 보장 |
 | `News` | `(url)` | 동일 원문 URL 뉴스 중복 수집 방지(원문 URL 문자열 기준). 정규화 URL 도입 시 정규화 URL 값을 기준으로 전환 |
@@ -354,11 +354,11 @@
 
 ## 6. 초기 데이터 (Seed Data)
 
-시스템 초기 구축 시 등록하는 마스터 데이터다(2026-12-17 확정, `RV-043`). `Topic`·`Role` 모두 `code`가 업무 식별자이고 `id`(`topic_id`, `role_id`)는 대리 식별자이므로, 초기 데이터는 `code` 값을 기준으로 등록하고 `id`는 아래 표와 같이 1부터 순서대로 지정한다(이후 신규 데이터는 시퀀스/IDENTITY가 생성). 명칭은 `topic_desc`·`role_desc`에 넣는다. 애플리케이션 코드 상수(주제 코드·역할 코드)는 아래 `code` 값과 같게 정의한다.
+시스템 초기 구축 시 등록하는 마스터 데이터다(2026-12-17 확정, `RV-043`). `Topic`의 `topic_code`와 `Role`의 `code`는 각각 업무 식별자이고 `topic_id`, `role_id`는 대리 식별자다. 초기 데이터는 업무 식별자를 기준으로 등록하고 대리 식별자는 아래 표와 같이 1부터 순서대로 지정한다(이후 신규 데이터는 시퀀스/IDENTITY가 생성). 명칭은 `topic_desc`·`role_desc`에 넣는다. 애플리케이션 코드 상수(주제 코드·역할 코드)는 해당 업무 식별자 값과 같게 정의한다.
 
 ### 6.1 Topic 초기 데이터 (6건)
 
-| `topic_id` | `code` | `topic_desc` | 비고 |
+| `topic_id` | `topic_code` | `topic_desc` | 비고 |
 | :--- | :--- | :--- | :--- |
 | `1` | `AI` | 인공지능 (AI) | - |
 | `2` | `SECURITY` | 보안 (Security) | - |
@@ -377,7 +377,7 @@
 
 ### 6.3 등록·운영 기준
 - `Topic`·`Role`의 등록 기능이 MVP 범위에 없으므로(`FR-TOPIC-001`, `FR-ADMIN-002`) 초기 데이터는 **시스템 초기 구축 시점에 DB에 직접 등록**한다. 반영 방법(스키마 생성 후 초기 데이터 SQL 또는 마이그레이션 스크립트)과 파일 위치는 구현 단계에서 정한다.
-- `code`는 애플리케이션 코드 상수·권한 판정과 결합된 업무 키이므로 초기 등록 후 변경하지 않는다. 표시 명칭(`topic_desc`, `role_desc`)만 변경할 수 있다.
+- `topic_code`와 `Role.code`는 애플리케이션 코드 상수·권한 판정과 결합된 업무 키이므로 초기 등록 후 변경하지 않는다. 표시 명칭(`topic_desc`, `role_desc`)만 변경할 수 있다.
 - 관리자 계정은 `User` + `UserRole`로 `CONTENT_ADMIN`·`INFRA_ADMIN` 역할을 부여해 **DB에 직접 입력**해 등록한다(2026-12-17 확정). 한 계정에 두 관리자 역할을 함께 부여할 수 있다(`FR-ADMIN-002`). 관리자 계정·역할을 등록하는 기능은 MVP 범위에 없으며, 등록 값도 환경 공통 값으로 초기 구축 시점에 입력한다.
 - `Topic`에는 사용 여부(활성) 플래그를 두지 않는다. 주제 관리 기능이 MVP 범위에 없으므로 6.1절의 6건이 곧 조회·선택 가능한 전체 목록이며, 주제 사용 중지가 필요해지면 주제 관리 기능 도입 시 컬럼과 정책을 함께 정한다(7장).
 - 역할 코드와 액터 대응: `USER` = 일반 회원(ACT-002), `CONTENT_ADMIN` = 콘텐츠 관리자(ACT-003), `INFRA_ADMIN` = 인프라 관리자(ACT-004). 같은 대응을 `docs/02-analysis/actor-definition.md` 6장 권한 정책에도 적었다.
@@ -397,5 +397,5 @@
 | 뉴스 | URL 정규화(스킴·호스트 소문자화, `utm_*` 등 트래킹 쿼리 파라미터 제거) 도입 시점과 '정규화 URL' 컬럼 | 2026-12-17 사용자 확정으로 MVP는 원문 URL을 가공 없이 저장·비교하고 정규화는 향후 과제로 분리(`FR-RSS-002`, `RV-007`·`RV-037`). 도입 시 `normalized_url` 유니크 컬럼을 추가해 그 값으로 중복 판별 |
 | 뉴스레터 | 발행 회차의 제목·상태 등 추가 속성 필요 여부, 회차 삭제 정책(회차 삭제 유스케이스 없음) | 미정. `NewsLetterArchiveNews.archive_id`는 모듈 내부 FK이므로 회차 삭제 시 선행 삭제 필요 |
 | 수집 이력 | `RssCollectingLog.elapsed_time`의 단위(밀리초(ms) 등) | 구현 단계에서 확정 |
-| 초기 데이터 | `Topic`·`Role`의 `code`를 API·화면 식별자로 노출할지 여부(내부 참조는 `topic_id`·`role_id` 사용) | 2026-12-17 사용자 확정: **API 명세서 작성 단계에서 결정**한다. 결정 전까지 DB는 `code`를 업무 키로 두고 내부 참조는 대리 식별자를 쓴다(3.1·3.2절) |
+| 초기 데이터 | `Topic`·`Role`의 업무 식별자를 API·화면 식별자로 노출할지 여부(내부 참조는 `topic_id`·`role_id` 사용) | Topic API 필드는 `topicCode`로 확정(2026-12-25). DB 컬럼은 `Topic.topic_code`, 내부 참조는 `topic_id`를 사용한다. Role 코드 노출 여부는 별도 API 설계에서 결정한다. |
 | 운영 | 장기 이력 로그의 데이터 보관 주기·파티셔닝 적용 시점 | 운영 단계 검토(5.4절) |
