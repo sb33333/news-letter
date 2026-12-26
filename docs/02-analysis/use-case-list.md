@@ -1,9 +1,9 @@
 # DevLetter 요구사항 도출서 (유스케이스 목록서)
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-25
-- 최근 변경: 2026-12-25 회원 현황 조회 결정의 이메일 원문 노출 반영
+- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영, RV-023은 별도 검토 예정)
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 API 명세서 채택에 따라 API 명세서 참조를 `docs/03-design/api-specification.md`로 정리하고 초안 문서 병존 표기 제거
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -89,7 +89,7 @@
 | UC-RSS-003 | RSS 출처 활성화/비활성화 | 콘텐츠 관리자 | - | 등록된 RSS 출처에서 뉴스 수집 활성화 여부를 변경한다. |
 | UC-RSS-004 | RSS 출처 삭제 | 콘텐츠 관리자 | - | 등록한 RSS 출처를 삭제한다. |
 | UC-RSS-005 | RSS 뉴스 정보 수집 | 시간 기반 스케줄러 | RSS 제공 서버 | 활성화된 RSS 출처에 접근하여 뉴스 정보를 수집하고 데이터베이스에 저장한다. |
-| UC-RSS-006 | RSS 수집 주기 설정 | 인프라 관리자 | - | 시스템이 실행할 RSS 뉴스 정보 수집 주기를 설정한다. |
+| UC-RSS-006 | RSS 수집 주기 설정 | 인프라 관리자 | - | 시스템이 실행할 RSS 뉴스 정보 수집 주기와 수집 시작 시각을 설정한다. |
 | UC-RSS-007 | RSS 수집 현황 조회 | 콘텐츠 관리자, 인프라 관리자 | - | 두 관리자 역할이 RSS 출처별 뉴스 수집 실행 결과와 성공 및 실패 현황을 조회한다. |
 | UC-RSS-008 | RSS 출처 수정 | 콘텐츠 관리자 | - | 등록된 RSS 출처 정보를 수정한다. |
 
@@ -126,7 +126,7 @@
 
 | UC ID | 유스케이스 명 | 주요 액터 | 설명 |
 |---|---|---|---|
-| UC-TOPIC-001 | 뉴스 주제 목록 조회 | 비회원, 일반 회원, 콘텐츠 관리자 | 시스템에 사전 등록된 뉴스 주제 목록을 조회한다. |
+| UC-TOPIC-001 | 뉴스 주제 목록 조회 | 비회원, 일반 회원, 콘텐츠 관리자, 인프라 관리자 | 시스템에 사전 등록된 뉴스 주제 목록을 조회한다. |
 
 ## 4. 요구사항-유스케이스 추적 관계
 
@@ -176,13 +176,14 @@
 - 콘텐츠 관리자 전용: UC-NEWS-004, UC-NEWS-005, UC-RSS-001, UC-RSS-002, UC-RSS-003, UC-RSS-004, UC-RSS-008, UC-COMMENT-005, UC-COMMENT-006, UC-ADMIN-001. UC-ADMIN-001은 인프라 관리자(`INFRA_ADMIN`) 역할만 가진 계정의 접근을 허용하지 않는다.
 - 인프라 관리자 전용: UC-RSS-006
 - 콘텐츠 관리자 및 인프라 관리자 공동 사용: UC-RSS-007
+- 인증 없이 모든 사용자 공개: UC-TOPIC-001 (비회원·일반 회원·콘텐츠 관리자·인프라 관리자, 2026-12-26 추가 코멘트 결정)
 - 일반 회원 및 비회원의 관리자 기능 접근: 허용하지 않음
 
 관리자 메뉴의 노출 여부뿐 아니라 API 직접 호출에 대한 서버 측 접근 제어도 적용 대상이다. 관리자 메뉴 제공은 `FR-ADMIN-001`에서, 실제 기능 접근 권한은 `FR-ADMIN-002`에서 다룬다.
 
 ## 5. 검토 결과 반영 및 설계 단계 확인 사항
 
-`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-044)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
+`docs/02-analysis/requirements-comparison.md`의 검토 매트릭스(RV-001 ~ RV-045)에서 결정된 정책을 액터·유스케이스 목록에 반영하였다. 아래 표는 결정 내용과 남은 설계 단계 확인 사항을 구분한 것이다.
 
 | 구분 | 내용 | 상태 | 관련 요구사항 또는 유스케이스 |
 |---|---|---|---|
@@ -211,7 +212,7 @@
 | 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, docs/03-design/architecture.md 모듈 설계 특이사항 8항 |
 | 세션·토큰 무효화 정합 | 회원 정보 삭제와 세션 무효화의 순서·보상 기준, 토큰 사용 시 처리 | 별도 검토 예정 (RV-023) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
 | 운영·감사 로그 | 로그·관리자 작업 이력에 이메일 대신 회원 고유 식별 키 기록 | 결정 완료 (RV-025) | NFR-SEC-002, actor-definition.md 5장 8항 |
-| 오류 응답 코드 | 상황에 맞는 HTTP 상태 코드(잘못된 입력 400·인증 401·인가 403·자원 없음 404·충돌 409·서버 오류 500/503)를 반환하고 응답 본문에 발생한 오류 코드를 포함 | 결정 완료 (2026-12-18, 기존 RV-026·RV-031 정책 갱신, 2026-12-19 9.1절 표 기준 유지·세부 매핑은 API 설계 단계로 이관) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
+| 오류 응답 코드 | 상황에 맞는 HTTP 상태 코드(잘못된 입력 400·인증 401·인가 403·자원 없음 404·충돌 409·요청 제한 초과 429·서버 오류 500/503)를 반환하고 응답 본문에 발생한 오류 코드를 포함 | 결정 완료 (2026-12-18, 기존 RV-026·RV-031 정책 갱신, 2026-12-19 9.1절 표 기준 유지, 2026-12-26 429 신설·로그인 400 INVALID_INPUT·재인증 400 INVALID_INPUT·미등록 `topicCode` 400·미인증 로그아웃 200·시스템 오류 공통 절 정의, 세부 매핑은 API 설계 단계) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
 | 뉴스 발행일 필터 | 목록 최초 진입 시 1개월 전부터 현재까지 발행일 필터를 MVP에 포함하고, 사용자가 변경한 조건을 적용 | 결정 완료 (RV-028) | FR-NEWS-003, UC-NEWS-003, project-scope.md 2.2·3.1·5.1, project-overview.md 3.1·4.3 |
 | 비공개 댓글 목록 출력 항목 | 비공개 댓글 목록에 댓글 내용을 포함해 비공개 처리일·작성자 정보·뉴스 제목·비공개 처리 사유와 함께 출력 (댓글은 MVP 제외) | 결정 완료 (RV-027) | FR-COMMENT-005, UC-COMMENT-006 |
 | 댓글 작성자 정보 조회 | 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈 공개 인터페이스 호출로 회원 정보를 조회 (댓글 기능 도입 시 적용) | 결정 완료 (RV-029) | FR-COMMENT-001, UC-COMMENT-001, docs/03-design/architecture.md |
@@ -227,7 +228,11 @@
 | 인증 코드 발급 횟수 | 발급 이력으로 10분 슬라이딩 윈도우 5회·마지막 발급 30초 제한 산정 | 결정 완료 (RV-040) | FR-AUTH-003, UC-AUTH-002 |
 | 발행 회차·발송 건수 | `NewsLetterArchive.created_at`은 레코드 생성일시, 발송일시는 `NewsLetterLog`, 노출 순서는 회차 내 유일, 공개 뉴스 0건 미발송·1~10건 전체 포함 | 결정 완료 (RV-041) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스 삭제 상태 | 뉴스 삭제는 MVP 제외, 향후 `status` 값 확장 또는 `deleted` 컬럼 추가 방식 검토 | 결정 완료 (RV-042) | FR-NEWS-002, docs/03-design/database-design.md |
-| 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `code`(업무 식별자)·`id`(대리 식별자) 구조 확정, 명칭(`topic_desc`·`role_desc`) 유니크 없음, `code`의 API·화면 노출은 API 명세 작성 단계에서 결정 | 결정 완료 (RV-043, `code` 노출 시점만 API 명세 단계로 이관) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `topic_code`·`role_code`(업무 식별자)·`topic_id`·`role_id`(대리 식별자) 구조 확정(2026-12-25 컬럼명 변경), 명칭(`topic_desc`·`role_desc`) 유니크 없음, Topic API 필드는 `topicCode`로 확정(2026-12-25, 뉴스 주제 목록·RSS 출처 목록 응답), `Role.role_code`는 API·화면에 노출하지 않음(2026-12-26) | 결정 완료 (RV-043, 2026-12-26 갱신) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 스크랩 정렬 | 스크랩 목록은 스크랩 등록일·뉴스 식별자 내림차순 고정 정렬, 사용자 선택 정렬은 향후 개선 과제로 이관 | 결정 완료 (RV-045, 2026-12-26) | FR-SCRAP-003, UC-SCRAP-003 |
+| RSS 수집 주기 | 수집 주기는 시간 단위, 0이면 수집 중단·1 이상이면 n시간마다 수집 실행, 수집 시작 시각 설정 가능, 수집 주기·시작 시각은 아직 DB에 저장하지 않음 | 결정 완료 (2026-12-26) | FR-RSS-002, UC-RSS-006, docs/03-design/api-specification.md API-015 |
+| 뉴스 주제 목록 조회 권한 | 뉴스 주제 목록 조회(UC-TOPIC-001)의 주요 액터와 API-009 허용 역할에 인프라 관리자를 포함하고 인증 없이 조회 가능 (2026-12-26 추가 코멘트) | 결정 완료 (2026-12-26) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/api-specification.md API-009 |
+| 회원 이메일 | 회원 이메일 주소는 수정할 수 없는 필드 | 결정 완료 (2026-12-26 추가 코멘트) | FR-MEMBER-002, UC-MEMBER-002, docs/03-design/api-specification.md API-003 |
 | 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·7장 |
 | 뉴스 주제 | 초기 뉴스 주제 6건과 기본 역할 3건의 항목·명칭·코드 확정, 주제 사용 여부(활성) 플래그는 두지 않음, 관리자 계정·역할 등록은 DB 직접 입력 | 결정 완료 (RV-043) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/database-design.md 6장 |
 | API | 예외 흐름별 세부 HTTP 상태 코드 및 응답 본문 오류 코드·메시지 형식(`docs/03-design/api-specification.md`) | 설계 단계 확정 | NFR-SEC-001, use-case-specification.md 9.1절 |
@@ -239,7 +244,7 @@
 1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/02-analysis/use-case-specification.md`, MVP 제외 기능은 `docs/02-analysis/deferred-features-use-case.md`)
 2. **요구사항 추적 매트릭스(RTM)**: 기능 요구사항, 유스케이스, 향후 설계 요소 및 테스트 케이스 간의 추적 관계를 관리한다. (작성 예정)
 3. **도메인 모델 및 데이터 모델**: 상세 유스케이스에서 도출된 핵심 개념과 데이터 관계를 정리한다. (작성 중: `docs/03-design/database-design.md`의 도메인별 엔티티 관계 요약·엔티티 상세 명세)
-4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md` 작성 중, API 명세서·클래스 설계서는 작성 예정)
+4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md`·`docs/03-design/api-specification.md` 작성 중, 클래스 설계서는 작성 예정)
 
 ## 7. 문서 관리 원칙
 
