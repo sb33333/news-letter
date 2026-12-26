@@ -1,9 +1,9 @@
 # DevLetter 요구사항 도출서 (유스케이스 목록서)
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영, RV-023은 별도 검토 예정)
-- 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 API 명세서 채택에 따라 API 명세서 참조를 `docs/03-design/api-specification.md`로 정리하고 초안 문서 병존 표기 제거
+- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영)
+- 기준일: 2026-12-27
+- 최근 변경: 2026-12-27 PR #28 코멘트 결정 반영 — 비밀번호 변경 타 기기 세션 만료를 선택적 추진 과제로 이관(RV-012), 회원 탈퇴 DB 삭제 커밋 후 세션 무효화·실패 시 재시도 확정(RV-023)
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -198,7 +198,7 @@
 | 수신 거부 | 회원 식별자와 만료 기한을 포함한 서명 토큰(JWT/HMAC) 사용 | 결정 완료 (RV-009) | FR-LETTER-002, UC-LETTER-002 |
 | 댓글 조회·수정 | 하위 댓글 등록일시 오름차순·5개 단위 더 보기, 수정 이력 테이블 없이 updatedAt만 표시 | 결정 완료 (RV-010) | FR-COMMENT-001 ~ FR-COMMENT-003, UC-COMMENT-001 ~ UC-COMMENT-003 |
 | 로그인 잠금 | 5회 도달 시점부터 5분 차단, 차단 중 재시도는 잠금 만료 시각 연장 없음 | 결정 완료 (RV-011) | FR-AUTH-001, UC-AUTH-001 |
-| 비밀번호 정책 | 영문·숫자·특수문자 조합 8~20자, 변경 성공 후 현재 세션 유지·타 기기 세션 만료 | 결정 완료 (RV-012) | FR-MEMBER-001 ~ FR-MEMBER-002, UC-MEMBER-002 |
+| 비밀번호 정책 | 영문·숫자·특수문자 조합 8~20자, 변경 성공 후 현재 세션 유지(타 기기 세션 만료는 선택적 추진 과제로 이관) | 결정 완료 (RV-012, 2026-12-27 갱신) | FR-MEMBER-001 ~ FR-MEMBER-002, UC-MEMBER-002 |
 | RSS 출처 수정 | 수정 대상은 RSS URL과 기본 뉴스 주제로 한정, 수집 중단은 활성화/비활성화로 관리 | 결정 완료 (RV-013) | UC-RSS-003, UC-RSS-008 |
 | RSS 출처 삭제 | 논리 삭제, 동일 URL 재등록 시 신규 레코드 등록, 기존 수집 기사 유지 | 결정 완료 (RV-014) | FR-RSS-001, UC-RSS-001, UC-RSS-004 |
 | RSS 수집 현황 | 최신순 페이징, 실패 사유 표준화(네트워크·타임아웃·파싱·기타 시스템 오류) | 결정 완료 (RV-015) | FR-RSS-002, UC-RSS-007 |
@@ -210,7 +210,7 @@
 | 뉴스레터 발송 이력 | 발송 이력에는 회원 식별 키만 저장하고 이메일 미저장, 회원 정보 삭제 후에도 개인정보 없이 이력 유지 | 결정 완료 (RV-020) | FR-LETTER-001, UC-LETTER-001 |
 | 뉴스레터 수신 설정 | 회원 탈퇴 시 `Subscription`을 NewsLetter 모듈 공개 인터페이스 호출로 삭제 | 결정 완료 (RV-021, RV-022) | FR-MEMBER-003, FR-LETTER-002, UC-MEMBER-003 |
 | 모듈 간 연쇄 삭제 | DB 외래키 `CASCADE` 대신 소유 모듈 공개 인터페이스 호출로 삭제 위임 (스크랩·수신 설정) | 결정 완료 (RV-022) | FR-MEMBER-003, UC-MEMBER-003, docs/03-design/architecture.md 모듈 설계 특이사항 8항 |
-| 세션·토큰 무효화 정합 | 회원 정보 삭제와 세션 무효화의 순서·보상 기준, 토큰 사용 시 처리 | 별도 검토 예정 (RV-023) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
+| 세션·토큰 무효화 정합 | 회원 탈퇴 시 회원 정보 DB 삭제 커밋 후 세션 무효화, 실패 시 재시도 | 결정 완료 (RV-023, 2026-12-27) | FR-MEMBER-003, UC-MEMBER-003, FR-AUTH-002 |
 | 운영·감사 로그 | 로그·관리자 작업 이력에 이메일 대신 회원 고유 식별 키 기록 | 결정 완료 (RV-025) | NFR-SEC-002, actor-definition.md 5장 8항 |
 | 오류 응답 코드 | 상황에 맞는 HTTP 상태 코드(잘못된 입력 400·인증 401·인가 403·자원 없음 404·충돌 409·요청 제한 초과 429·서버 오류 500/503)를 반환하고 응답 본문에 발생한 오류 코드를 포함 | 결정 완료 (2026-12-18, 기존 RV-026·RV-031 정책 갱신, 2026-12-19 9.1절 표 기준 유지, 2026-12-26 429 신설·로그인 400 INVALID_INPUT·재인증 400 INVALID_INPUT·미등록 `topicCode` 400·미인증 로그아웃 200·시스템 오류 공통 절 정의, 세부 매핑은 API 설계 단계) | NFR-SEC-001, FR-SCRAP-001, UC-SCRAP-001 ~ UC-SCRAP-003, use-case-specification.md 9.1절 |
 | 뉴스 발행일 필터 | 목록 최초 진입 시 1개월 전부터 현재까지 발행일 필터를 MVP에 포함하고, 사용자가 변경한 조건을 적용 | 결정 완료 (RV-028) | FR-NEWS-003, UC-NEWS-003, project-scope.md 2.2·3.1·5.1, project-overview.md 3.1·4.3 |
