@@ -4,7 +4,7 @@
 - 문서 단계: 설계
 - 문서 상태: 초안
 - 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 관리자 2차 인증 코드 발급·검증 수명주기와 오류 코드 반영
+- 최근 변경: 2026-12-26 회원·관리자 이메일/비밀번호 인증 실패를 400 INVALID_INPUT으로 통일
 - 관련 문서: `docs/03-design/api-specification.md`, `docs/03-design/architecture.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
 > 이 문서는 기존 `api-specification.md`를 변경하지 않고 새로 작성하는 구조 초안이다. 기존 명세에 기재된 엔드포인트를 목록으로 옮겼으며, 인증 방식·역할·필드·세부 상태 코드 등 미확정 사항은 확정값으로 간주하지 않는다. `[확인 필요]` 항목은 설계 결정 후 갱신한다.
@@ -386,7 +386,7 @@
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 로그인 성공 | userId: 문자열(Long 식별자); attemptAt: timestamp |
-| 401 | 회원 정보 없음 또는 비밀번호 불일치 | AUTHENTICATION_FAILED; cause: 문자열 |
+| 400 | 이메일 미등록 또는 비밀번호 불일치 | INVALID_INPUT |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED; cause: 문자열 |
 
 **요청 예시**
@@ -573,7 +573,7 @@
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 로그인 성공 | userId: 문자열(Long 식별자); attemptAt: timestamp |
-| 401 | 이메일 미등록 | AUTHENTICATION_FAILED |
+| 400 | 이메일 미등록 | INVALID_INPUT |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED |
 | 401 | 인증 코드 불일치, 만료 또는 이미 사용됨 | AUTHENTICATION_FAILED |
 
