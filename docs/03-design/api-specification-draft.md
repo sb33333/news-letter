@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 초안
-- 기준일: 2026-12-25
-- 최근 변경: 2026-12-25 Long 식별자 문자열 직렬화 및 목록 API 고정 정렬 순서 반영
+- 기준일: 2026-12-26
+- 최근 변경: 2026-12-26 관리자 2차 인증 코드 발급·검증 수명주기와 오류 코드 반영
 - 관련 문서: `docs/03-design/api-specification.md`, `docs/03-design/architecture.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
 > 이 문서는 기존 `api-specification.md`를 변경하지 않고 새로 작성하는 구조 초안이다. 기존 명세에 기재된 엔드포인트를 목록으로 옮겼으며, 인증 방식·역할·필드·세부 상태 코드 등 미확정 사항은 확정값으로 간주하지 않는다. `[확인 필요]` 항목은 설계 결정 후 갱신한다.
@@ -134,12 +134,13 @@
 | `UNAUTHORIZED` | `403` | 인가되지 않음 |
 | `RESOURCE_MISSING` | `404` | 요청한 자원이 없음 |
 | `DUPLICATED` | `409` | 중복됨 |
+| `TOO_MANY_REQUESTS` | `429` | 요청 횟수 또는 재요청 간격 제한 초과 |
 | `INTERNAL_ERROR` | `500` | 서버 오류 |
 | `SERVICE_UNAVAILABLE` | `503` | 서비스를 일시적으로 사용할 수 없음 |
 
 도메인별 대표 코드:
 
-- User: `INVALID_INPUT`, `AUTHENTICATION_FAILED`, `AUTHENTICATION_BLOCKED`, `UNAUTHENTICATED`, `UNAUTHORIZED`
+- User: `INVALID_INPUT`, `AUTHENTICATION_FAILED`, `AUTHENTICATION_BLOCKED`, `TOO_MANY_REQUESTS`, `UNAUTHENTICATED`, `UNAUTHORIZED`
 - Rss: `INVALID_INPUT`, `DUPLICATED`
 - News: `RESOURCE_MISSING`, `UNAUTHORIZED`
 - NewsLetter: `[대표 코드 확인 필요]`
@@ -506,10 +507,11 @@
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 1차 인증 성공 | challengeCode: 문자열(임시 토큰) |
-| 400 | 이메일 미등록 또는 비밀번호 불일치 | 오류 코드 확인 필요 |
+| 400 | 이메일 미등록 또는 비밀번호 불일치 | INVALID_INPUT |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED |
-| 429 | 직전 발급 후 30초 미경과 | 오류 코드 확인 필요 |
-| 429 | 최근 10분 발급 횟수 5회 도달 | 오류 코드 확인 필요 |
+| 429 | 직전 발급 후 30초 미경과 | TOO_MANY_REQUESTS |
+| 429 | 최근 10분 동안 발급 횟수 5회 도달 | TOO_MANY_REQUESTS |
+| 503 | 인증 코드 이메일 발송 실패 | SERVICE_UNAVAILABLE; 생성한 인증 코드는 무효화 |
 
 **요청 예시**
 
@@ -521,7 +523,10 @@
 
 **검증 및 상태 변화**
 
-challengeCode의 전달·만료·사용 규칙은 확인 필요.
+- 이메일과 비밀번호가 관리자 계정에 일치하고 로그인 차단 상태가 아닐 때 인증 코드를 발급한다. 이메일 미등록과 비밀번호 불일치는 모두 `400 INVALID_INPUT`으로 응답한다.
+- 마지막 발급 시각에서 30초 이상 지나야 다시 발급할 수 있다. 현재 시각 기준 최근 10분 내 발급 이력이 5회 미만이어야 한다. 최초 발급과 재발급을 모두 횟수에 포함한다. 두 제한에 걸리면 로그인 실패 횟수를 누적하지 않고 `429 TOO_MANY_REQUESTS`를 반환한다.
+- 발급 시 기존 인증 코드를 즉시 무효화하고 새 코드를 발급한다. 새 코드는 발급 시각부터 3분간 유효하며, 관리자 계정별 가장 최근에 발급된 미사용 코드만 유효하다.
+- 이메일 발송에 실패하면 생성한 코드를 무효화하고 `503 SERVICE_UNAVAILABLE`을 반환한다.
 
 **관련 유스케이스**
 
@@ -568,9 +573,9 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 로그인 성공 | userId: 문자열(Long 식별자); attemptAt: timestamp |
-| 401 | 이메일 미등록 | 오류 코드 확인 필요 |
+| 401 | 이메일 미등록 | AUTHENTICATION_FAILED |
 | 401 | 로그인 차단 | AUTHENTICATION_BLOCKED |
-| 401 | 인증 코드 불일치 또는 만료 | 오류 코드 확인 필요 |
+| 401 | 인증 코드 불일치, 만료 또는 이미 사용됨 | AUTHENTICATION_FAILED |
 
 **요청 예시**
 
@@ -582,7 +587,9 @@ challengeCode의 전달·만료·사용 규칙은 확인 필요.
 
 **검증 및 상태 변화**
 
-인증 코드 만료 시간·재사용 방지 규칙은 확인 필요.
+- 관리자 계정에 가장 최근 발급된 미사용 코드만 검증한다. 코드는 발급 시각부터 3분간 유효하며, 만료되었거나 이미 사용된 코드는 인증에 사용할 수 없다.
+- 인증 코드 불일치, 만료 또는 사용 완료 코드는 인증 실패로 처리하고 관리자 계정의 로그인 실패 횟수에 누적한다. 누적 5회가 되면 마지막 실패 시각부터 5분간 로그인을 제한한다.
+- 인증에 성공하면 코드를 즉시 사용 완료 처리하여 재사용을 막고 로그인 실패 횟수를 초기화한다. 로그인 성공 결과와 시도 일시는 `LoginLog`에 기록한다.
 
 **관련 유스케이스**
 
