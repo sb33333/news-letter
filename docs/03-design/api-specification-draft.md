@@ -4,10 +4,10 @@
 - 문서 단계: 설계
 - 문서 상태: 초안
 - 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 회원·관리자 이메일/비밀번호 인증 실패를 400 INVALID_INPUT으로 통일
+- 최근 변경: 2026-12-26 PR #22 코멘트 결정 반영 — 429 신설·로그인 400 INVALID_INPUT·로그아웃 미인증 200·challengeCode 재발급·회원 목록 필터·수집 주기 의미·회원 탈퇴 경로(`POST /users/account/close`)·Topic `topicCode` 응답·오류 코드·관련 요구사항 보완
 - 관련 문서: `docs/03-design/api-specification.md`, `docs/03-design/architecture.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
-> 이 문서는 기존 `api-specification.md`를 변경하지 않고 새로 작성하는 구조 초안이다. 기존 명세에 기재된 엔드포인트를 목록으로 옮겼으며, 인증 방식·역할·필드·세부 상태 코드 등 미확정 사항은 확정값으로 간주하지 않는다. `[확인 필요]` 항목은 설계 결정 후 갱신한다.
+> 이 문서는 기존 `api-specification.md`를 변경하지 않고 새로 작성하는 구조 초안이다. 기존 명세에 기재된 엔드포인트를 목록으로 옮겼으며, 인증 방식·역할·필드·세부 상태 코드 등 미확정 사항은 확정값으로 간주하지 않는다. `[확인 필요]` 항목은 설계 결정 후 갱신한다. 기존 `api-specification.md`의 초안은 이 문서의 초안 내용이 확정되면 이 문서로 채택하고 삭제할 예정이다(2026-12-26 결정).
 
 ## 목차
 
@@ -37,7 +37,7 @@
 
 - 역할 코드는 아키텍처 문서 기준으로 `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`을 사용한다.
 - 인증 수단(세션 또는 토큰), 쿠키/헤더 전달 방식, 만료·갱신·로그아웃 동작은 `[확인 필요]`이다.
-- 관리자 2차 인증의 challenge 전달 방식과 인증 코드 소비 시점은 `[확인 필요]`이다.
+- 관리자 2차 인증 코드 재발급은 1차 인증 성공 시 발급된 `challengeCode`를 `POST /admin/auth/code` 요청 본문에 담아 요청한다(2026-12-26 결정, API-004). 인증 완료(`API-005`) 요청에서의 challenge 전달 방식과 인증 코드 소비 시점은 `[확인 필요]`이다.
 - 인증 실패는 `401`, 인증된 사용자의 권한 부족은 `403`으로 구분한다(아키텍처 문서의 공통 오류 정책).
 
 ### 2.2 역할 매트릭스
@@ -128,7 +128,7 @@
 | 오류 코드 | HTTP 상태 | 설명 |
 |---|---:|---|
 | `INVALID_INPUT` | `400` | 입력값이 정책에 어긋나거나 형식이 유효하지 않음 |
-| `AUTHENTICATION_FAILED` | `401` | 계정 정보가 없거나 비밀번호가 일치하지 않음 |
+| `AUTHENTICATION_FAILED` | `401` | 관리자 2차 인증 코드 불일치·만료·이미 사용됨 (로그인 계정 없음·비밀번호 불일치는 `400 INVALID_INPUT`) |
 | `AUTHENTICATION_BLOCKED` | `401` | 로그인 차단 상태 |
 | `UNAUTHENTICATED` | `401` | 인증되지 않음 |
 | `UNAUTHORIZED` | `403` | 인가되지 않음 |
@@ -143,8 +143,10 @@
 - User: `INVALID_INPUT`, `AUTHENTICATION_FAILED`, `AUTHENTICATION_BLOCKED`, `TOO_MANY_REQUESTS`, `UNAUTHENTICATED`, `UNAUTHORIZED`
 - Rss: `INVALID_INPUT`, `DUPLICATED`
 - News: `RESOURCE_MISSING`, `UNAUTHORIZED`
-- NewsLetter: `[대표 코드 확인 필요]`
+- NewsLetter: `UNAUTHENTICATED`, `UNAUTHORIZED` (API-024~026 응답과 `UC-LETTER-002` 예외 흐름 1·2의 인증 오류 `401` 기준)
 
+- 로그인(`API-002` 회원, `API-004` 관리자 1차 인증)에서 계정 없음(이메일 미등록)과 비밀번호 불일치는 `400 INVALID_INPUT`으로 통일한다(2026-12-26 결정).
+- 시스템 오류(`500 INTERNAL_ERROR`, `503 SERVICE_UNAVAILABLE`)는 엔드포인트별 응답 표에 반복 기재하지 않고 이 공통 절의 대표 오류 코드로만 정의한다(2026-12-26 결정).
 - 오류 응답에 내부 예외·민감 정보를 노출하지 않는다.
 
 ### 3.5 운영 및 보안 규약
@@ -165,7 +167,7 @@
 | API-004 | `POST` | `/admin/auth/code` | 관리자 2차 인증 코드 요청 | 비인증 허용 후보 |
 | API-005 | `POST` | `/admin/auth/login` | 관리자 로그인 완료 | 2차 인증 절차 후보 |
 | API-006 | `POST` | `/users/auth/logout` | 사용자·관리자 공통 로그아웃 | `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN` |
-| API-007 | `DELETE` | `/users/me` | 본인 회원 탈퇴 | `USER` 후보 |
+| API-007 | `POST` | `/users/account/close` | 본인 회원 탈퇴 | `USER` 후보 |
 | API-008 | `GET` | `/admin/users` | 일반 회원 목록 조회 | 관리자 역할 확인 필요 |
 | API-009 | `GET` | `/topics` | 뉴스 주제 목록 조회 | 공개 여부 확인 필요 |
 | API-010 | `POST` | `/rss/resources` | RSS 출처 등록 | 관리자 역할 확인 필요 |
@@ -472,8 +474,8 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 목적 | 관리자 로그인을 위한 2차 인증 코드를 요청한다. |
-| 인증 | 불필요 |
+| 목적 | 관리자 로그인을 위한 2차 인증 코드를 최초 요청하거나 1차 인증 때 발급된 `challengeCode`로 재발급을 요청한다. |
+| 인증 | 불필요(재발급은 1차 인증 성공 시 발급된 `challengeCode` 검증) |
 | 허용 역할 | 로그인하지 않은 관리자 계정 |
 | 멱등성 | [확인 필요] |
 
@@ -501,6 +503,7 @@
 | --- | --- | --- | --- |
 | email | 문자열 | 확인 필요 | 이메일 |
 | pwd | 문자열 | 확인 필요 | 비밀번호 |
+| challengeCode | 문자열 | 조건부 | 1차 인증 성공 시 발급된 임시 토큰. 2차 인증 코드 재발급 요청 시 필요(3분간 유효) |
 
 **Responses**
 
@@ -527,6 +530,7 @@
 - 마지막 발급 시각에서 30초 이상 지나야 다시 발급할 수 있다. 현재 시각 기준 최근 10분 내 발급 이력이 5회 미만이어야 한다. 최초 발급과 재발급을 모두 횟수에 포함한다. 두 제한에 걸리면 로그인 실패 횟수를 누적하지 않고 `429 TOO_MANY_REQUESTS`를 반환한다.
 - 발급 시 기존 인증 코드를 즉시 무효화하고 새 코드를 발급한다. 새 코드는 발급 시각부터 3분간 유효하며, 관리자 계정별 가장 최근에 발급된 미사용 코드만 유효하다.
 - 이메일 발송에 실패하면 생성한 코드를 무효화하고 `503 SERVICE_UNAVAILABLE`을 반환한다.
+- 1차 인증에 성공하면 3분간 유효한 1차 인증 완료 상태를 `challengeCode`로 발급한다. 인증 코드 재발급은 이 `challengeCode`를 요청 본문에 담아 같은 `POST /admin/auth/code`로 요청한다(2026-12-26 결정).
 
 **관련 유스케이스**
 
@@ -602,8 +606,8 @@
 | 항목 | 내용 |
 | --- | --- |
 | 목적 | 일반 회원과 관리자 계정의 인증을 해제하고 현재 인증 세션을 종료한다. `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`이 공통으로 사용한다. |
-| 인증 | 필요 |
-| 허용 역할 | USER, CONTENT_ADMIN, INFRA_ADMIN |
+| 인증 | 세션 인증(미인증·세션 만료 상태의 요청도 오류 없이 200으로 처리) |
+| 허용 역할 | USER, CONTENT_ADMIN, INFRA_ADMIN (미인증·세션 만료 상태 포함) |
 | 멱등성 | [확인 필요] |
 
 **Path parameters**
@@ -634,8 +638,7 @@
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 로그아웃 성공 | 응답 본문 없음 또는 스키마 확인 필요 |
-| 401 | 미인증 상태 | UNAUTHENTICATED |
+| 200 | 로그아웃 성공, 또는 이미 로그아웃된 상태(미인증·세션 만료 포함) | 응답 본문 없음 또는 스키마 확인 필요 |
 
 **요청 예시**
 
@@ -647,7 +650,8 @@
 
 **검증 및 상태 변화**
 
-세션 또는 토큰 폐기 방식은 확인 필요.
+- 세션 또는 토큰 폐기 방식은 확인 필요.
+- 미인증 또는 세션 만료 상태에서 로그아웃을 요청해도 `401` 오류가 아니라 `200` 정상 응답으로 처리하고 로그아웃 상태를 유지한다(2026-12-26 결정).
 
 **관련 유스케이스**
 
@@ -655,7 +659,7 @@
 
 ### API-007 본인 회원 탈퇴
 
-- 메서드 / 경로: `DELETE /users/me`
+- 메서드 / 경로: `POST /users/account/close` (기존 `DELETE /users/me`에서 변경, 2026-12-26 결정)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -693,7 +697,7 @@
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 회원 탈퇴 성공 | deletedAt: timestamp |
-| 401 | 비밀번호 불일치 | 오류 코드 확인 필요 |
+| 401 | 비밀번호 불일치 | [확인 필요] 재인증 비밀번호 불일치 상태 코드·오류 코드(PR #22 코멘트에서 로그인만 `400 INVALID_INPUT`으로 확정) |
 | 404 | 회원 정보 없음 | RESOURCE_MISSING |
 
 **요청 예시**
@@ -706,7 +710,8 @@
 
 **검증 및 상태 변화**
 
-삭제 처리 방식(물리/논리) 및 관련 데이터 정리는 확인 필요.
+- 회원 정보를 물리 삭제(Hard Delete)하고, News 모듈 공개 인터페이스로 스크랩을, NewsLetter 모듈 공개 인터페이스로 수신 설정(`Subscription`)을 삭제한 뒤 해당 계정의 모든 세션을 무효화한다(FR-MEMBER-003, UC-MEMBER-003).
+- `DELETE /users/me`는 요청 본문 처리 호환성 문제로 `POST /users/account/close`로 변경했다(2026-12-26 결정).
 
 **관련 유스케이스**
 
@@ -735,6 +740,8 @@
 | --- | --- | --- | --- |
 | page | number | 선택 | 페이지 번호 (0부터 시작) |
 | size | number | 선택 | 페이지 크기 (기본 10, 최대 50) |
+| userId | 문자열(Long 식별자) | 선택 | 회원 ID 필터(2026-12-26 결정) |
+| email | 문자열 | 선택 | 이메일 필터(2026-12-26 결정) |
 
 **Headers**
 
@@ -752,7 +759,7 @@
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 회원 목록 조회 | content 원소: email(문자열, 마스킹 없이 원문 노출), createdAt(timestamp), subscribe(boolean); 페이징 메타데이터 |
+| 200 | 회원 목록 조회 | content 원소: userId(문자열, Long 식별자), email(문자열, 마스킹 없이 원문 노출), createdAt(timestamp), subscribe(boolean); 페이징 메타데이터 |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -766,7 +773,7 @@
 
 **검증 및 상태 변화**
 
-페이지 응답은 공통 페이징 메타데이터를 사용한다. 회원 목록은 가입일시(`createdAt`) 내림차순으로 정렬한다.
+페이지 응답은 공통 페이징 메타데이터를 사용한다. 회원 목록은 가입일시(`createdAt`) 내림차순으로 고정 정렬한다. `userId`와 `email` 쿼리 파라미터로 회원을 필터링할 수 있다(2026-12-26 결정).
 
 **관련 유스케이스**
 
@@ -811,7 +818,7 @@
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | 뉴스 주제 목록 조회 | content 원소: code(문자열), topicDesc(문자열) |
+| 200 | 뉴스 주제 목록 조회 | content 원소: topicCode(문자열), topicDesc(문자열) |
 
 **요청 예시**
 
@@ -931,7 +938,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
-| 200 | RSS 출처 목록 조회 | content 원소: rssResourceId(문자열, Long 식별자), url(문자열), topicId(문자열, Long 식별자), active(boolean), createdAt(timestamp), updatedAt(timestamp), collectedCount(number); `content`, `page`, `size`, `totalElements` |
+| 200 | RSS 출처 목록 조회 | content 원소: rssResourceId(문자열, Long 식별자), url(문자열), topicCode(문자열), active(boolean), createdAt(timestamp), updatedAt(timestamp), collectedCount(number); `content`, `page`, `size`, `totalElements` |
 | 401 | 미인증 사용자 | UNAUTHENTICATED |
 | 403 | 권한 부족 | UNAUTHORIZED |
 
@@ -945,7 +952,7 @@ topicCode를 서버에서 topicId로 변환한다.
 
 **검증 및 상태 변화**
 
-RSS 출처 목록은 등록일시(`createdAt`) 내림차순, 동률이면 `rssResourceId` 내림차순으로 정렬한다.
+RSS 출처 목록은 등록일시(`createdAt`) 내림차순, 동률이면 `rssResourceId` 내림차순으로 정렬한다. 응답의 주제 필드는 2026-12-26 결정에 따라 `topicCode`로 반환한다.
 
 **관련 유스케이스**
 
@@ -1139,7 +1146,7 @@ RSS 출처를 논리 삭제한다. 삭제 성공 시 `deleted: true`와 수정 �
 
 | 항목 | 내용 |
 | --- | --- |
-| 목적 | RSS 수집 주기를 변경한다. |
+| 목적 | RSS 수집 주기와 수집 시작 시각을 변경한다. |
 | 인증 | 필요 |
 | 허용 역할 | INFRA_ADMIN (인프라 관리자) |
 | 멱등성 | [확인 필요] |
@@ -1166,7 +1173,7 @@ RSS 출처를 논리 삭제한다. 삭제 성공 시 `deleted: true`와 수정 �
 
 | 필드 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| intervalHours | number(3) | 확인 필요 | 수집 주기(시간), 최소 0·최대 200 |
+| intervalHours | number(3) | 확인 필요 | 수집 주기(시간), 최소 0·최대 200. 0이면 수집 중단, 1 이상이면 n시간마다 수집 실행 |
 | startAt | timestamp | 확인 필요 | 새 수집 시작 시각 |
 
 **Responses**
@@ -1188,11 +1195,14 @@ RSS 출처를 논리 삭제한다. 삭제 성공 시 `deleted: true`와 수정 �
 
 **검증 및 상태 변화**
 
-0시간 허용 의미 및 시간 값 검증 기준은 확인 필요.
+- `intervalHours`가 `0`이면 RSS 수집을 중단하고, `1` 이상이면 n시간마다 RSS 수집을 실행한다(2026-12-26 결정).
+- `startAt`으로 수집 시작 시각을 설정한다(2026-12-26 결정).
+- 수집 주기·시작 시각은 아직 데이터베이스에 저장하지 않는다(2026-12-26 결정).
+- 시간 값 검증 기준은 확인 필요.
 
 **관련 유스케이스**
 
-- 유스케이스: UC-RSS-006
+- 요구사항: FR-RSS-002; 유스케이스: UC-RSS-006
 
 ### API-016 RSS 수집 현황 조회
 
@@ -1252,7 +1262,7 @@ RSS 출처를 논리 삭제한다. 삭제 성공 시 `deleted: true`와 수정 �
 
 **관련 유스케이스**
 
-- 유스케이스: UC-RSS-007
+- 요구사항: FR-RSS-002; 유스케이스: UC-RSS-007
 
 ### API-017 공개 뉴스 목록 조회
 
@@ -1773,7 +1783,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 구독 취소 화면 조회 | token: 문자열 |
-| 401 | 유효하지 않은 토큰 | 오류 코드 확인 필요 |
+| 401 | 유효하지 않은 토큰 | UNAUTHENTICATED |
 
 **요청 예시**
 
@@ -1831,6 +1841,7 @@ scrapped 값의 비인증 사용자 처리 기준은 확인 필요.
 | HTTP 상태 | 조건 | 응답 필드 / 오류 코드 |
 | --- | --- | --- |
 | 200 | 구독 취소 완료 | userId: 문자열(Long 식별자); subscribe: boolean(false 수신 거부); updatedAt: timestamp |
+| 401 | 유효하지 않은 토큰 | UNAUTHENTICATED |
 
 **요청 예시**
 

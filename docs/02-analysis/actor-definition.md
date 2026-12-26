@@ -2,9 +2,9 @@
 (Actor Definition)
 
 - 문서 단계: 요구사항 분석
-- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-044 반영, RV-023은 별도 검토 예정)
+- 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영, RV-023은 별도 검토 예정)
 - 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 역할 업무 식별자 컬럼명 `Role.role_code` 반영
+- 최근 변경: 2026-12-26 `Role.role_code` API·화면 미노출 확정(RV-043), RV-045 반영
 - 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/requirements-specification.md`
 - 액터 ID 형식: `ACT-{번호}` (유스케이스 목록서의 액터 체계를 그대로 사용한다.)
 
@@ -180,7 +180,7 @@
 | 항목 | 정책 | 근거 |
 |---|---|---|
 | 콘텐츠 관리자와 인프라 관리자 권한 | 역할별로 분리하며, 상대 역할의 담당 기능에 접근할 수 없다. | FR-ADMIN-002 |
-| 역할 코드와 액터 | 역할은 `Role.role_code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분하며, 권한 판정은 역할 코드를 기준으로 한다. `USER`는 일반 회원(ACT-002), `CONTENT_ADMIN`은 콘텐츠 관리자(ACT-003), `INFRA_ADMIN`은 인프라 관리자(ACT-004)에 대응한다. 역할 명칭(`Role.role_desc`)도 액터 명과 같이 `일반 회원`·`콘텐츠 관리자`·`인프라 관리자`로 쓴다(2026-12-17 통일). | FR-ADMIN-002, docs/03-design/database-design.md 6장 |
+| 역할 코드와 액터 | 역할은 `Role.role_code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분하며, 권한 판정은 역할 코드를 기준으로 한다. `USER`는 일반 회원(ACT-002), `CONTENT_ADMIN`은 콘텐츠 관리자(ACT-003), `INFRA_ADMIN`은 인프라 관리자(ACT-004)에 대응한다. 역할 명칭(`Role.role_desc`)도 액터 명과 같이 `일반 회원`·`콘텐츠 관리자`·`인프라 관리자`로 쓴다(2026-12-17 통일). `Role.role_code`는 API·화면에 노출하지 않는다(2026-12-26 결정). | FR-ADMIN-002, docs/03-design/database-design.md 6장 |
 | 콘텐츠 관리자 담당 | 뉴스 공개 상태, RSS 출처, 댓글 공개 상태, 회원 현황 관리 | FR-ADMIN-001, FR-ADMIN-002 |
 | 인프라 관리자 담당 | RSS 수집 주기 설정, RSS 수집 현황 조회 | FR-ADMIN-002, UC-RSS-006, UC-RSS-007 |
 | RSS 출처 관리 | 콘텐츠 관리자만 등록·목록 조회·활성화/비활성화·삭제·수정할 수 있다. | FR-RSS-001, FR-ADMIN-002, UC-RSS-001 ~ UC-RSS-004, UC-RSS-008 |

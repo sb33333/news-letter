@@ -4,12 +4,14 @@
 - 문서 단계: 설계
 - 문서 상태: 작성 중
 - 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 초안(draft)이 추가되어 문서 상태를 `작성 예정`에서 `작성 중`으로 갱신하고 머리말을 `## 작성 현황`으로 정리, 초안 오탈자 2건 정정
+- 최근 변경: 2026-12-26 초안(draft)이 추가되어 문서 상태를 `작성 예정`에서 `작성 중`으로 갱신하고 머리말을 `## 작성 현황`으로 정리, 초안 오탈자 2건 정정, `api-specification-draft.md` 채택·이 문서 삭제 예정 결정 반영
 - 관련 문서: `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`, `docs/03-design/api-specification-draft.md`
 
 ## 작성 현황
 
 REST API 목록(엔드포인트, 요청·응답 형식, 오류 코드)과 인증·권한 규칙 등 API 설계 내용을 작성 중이며, 아래 초안(draft)은 작성 중인 내용입니다.
+
+`docs/03-design/api-specification-draft.md`의 초안 내용이 확정되면 그 문서를 API 명세서로 채택하고, 이 문서와 아래 옛 초안(draft)은 삭제할 예정입니다(2026-12-26 결정). 그때까지 이 문서의 옛 초안은 수정하지 않고 유지합니다.
 
 
 
