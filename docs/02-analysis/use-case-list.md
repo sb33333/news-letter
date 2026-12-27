@@ -3,7 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영)
 - 기준일: 2026-12-27
-- 최근 변경: 2026-12-27 PR #28 코멘트 결정 반영 — 비밀번호 변경 타 기기 세션 만료를 선택적 추진 과제로 이관(RV-012), 회원 탈퇴 DB 삭제 커밋 후 세션 무효화·실패 시 재시도 확정(RV-023)
+- 최근 변경: 2026-12-27 클래스 설계서(`docs/03-design/class-design.md`) 초안 반영에 따라 6장 설계 산출물 상태를 `작성 중`으로 갱신
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -244,7 +244,7 @@
 1. **상세 유스케이스 명세서**: 각 유스케이스의 사전 조건, 트리거, 기본 흐름, 대안 흐름, 예외 흐름 및 사후 조건을 정의한다. (작성 완료: `docs/02-analysis/use-case-specification.md`, MVP 제외 기능은 `docs/02-analysis/deferred-features-use-case.md`)
 2. **요구사항 추적 매트릭스(RTM)**: 기능 요구사항, 유스케이스, 향후 설계 요소 및 테스트 케이스 간의 추적 관계를 관리한다. (작성 예정)
 3. **도메인 모델 및 데이터 모델**: 상세 유스케이스에서 도출된 핵심 개념과 데이터 관계를 정리한다. (작성 중: `docs/03-design/database-design.md`의 도메인별 엔티티 관계 요약·엔티티 상세 명세)
-4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md`·`docs/03-design/api-specification.md` 작성 중, 클래스 설계서는 작성 예정)
+4. **설계 산출물**: 시스템 아키텍처, 데이터베이스 설계, API 명세, 클래스 설계를 `docs/03-design/`에 작성한다. (`docs/03-design/architecture.md`·`docs/03-design/database-design.md`·`docs/03-design/api-specification.md`·`docs/03-design/class-design.md` 작성 중)
 
 ## 7. 문서 관리 원칙
 
