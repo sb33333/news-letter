@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-27
-- 최근 변경: 2026-12-27 PR #28 코멘트 결정 반영 — API-003 비밀번호 변경 후 현재 세션 유지·다른 기기 세션 만료는 선택적 추진 과제(RV-012), API-007 회원 탈퇴 DB 삭제 커밋 후 세션 무효화·실패 시 재시도(RV-023)
+- 기준일: 2026-12-28
+- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)와 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글)) 반영 — 엔드포인트 개요표에 적용 단계 열 추가, 역할 매트릭스에 적용 단계 안내 추가(엔드포인트 명세 내용 변경 없음)
 - 관련 문서: `docs/03-design/architecture.md`, `docs/02-analysis/use-case-list.md`, `docs/02-analysis/use-case-specification.md`
 
 > 이 문서의 `[확인 필요]` 항목은 미확정 사항이며 확정값으로 간주하지 않는다. 설계 결정 후 갱신한다.
@@ -22,14 +22,14 @@
 ### 1.1 설계 범위
 
 - DevLetter의 클라이언트가 호출하는 HTTP API의 경로, 메서드, 인증·인가, 요청·응답, 오류 규칙을 정의한다.
-- 회원 및 관리자 인증, 회원 관리, 뉴스 주제 조회, RSS 출처 관리, RSS 수집 설정·현황 조회를 이 문서의 대상 후보로 둔다.
-- 엔드포인트의 실제 제공 여부와 MVP 포함 여부는 요구사항 및 유스케이스와 대조해 확정한다.
+- 회원 및 관리자 인증, 회원 관리, 뉴스 주제 조회, RSS 출처 관리, RSS 수집 설정·현황 조회, 뉴스 조회·관리, 스크랩, 뉴스레터, 토픽 조회를 이 문서의 대상 후보로 둔다.
+- 엔드포인트의 실제 제공 여부와 적용 단계(MVP 또는 1~4단계)는 요구사항 및 유스케이스와 대조해 확정한다. 2026-12-28 범위 재정의에 따라 MVP는 RSS 수집 기능과 뉴스 목록 조회 기능이며, 나머지는 1단계 회원 기능, 2단계 회원 스크랩 기능, 3단계 뉴스레터 발송 기능, 4단계 커뮤니티(댓글) 기능으로 순차 구현한다(`docs/01-planning/project-scope.md` 3.3절). 엔드포인트별 적용 단계는 4장 개요표의 '적용 단계' 열을 따른다.
 
 ### 1.2 비-API 경계
 
 - 스케줄러·배치가 수행하는 RSS 수집 및 이메일 발송의 내부 실행 방식은 HTTP API 명세 범위에 포함하지 않는다. 단, 해당 작업을 제어하거나 상태를 조회하는 API가 확정되면 외부 계약만 이 문서에 기술한다.
 - 모듈 내부 인터페이스, 데이터베이스 스키마, 트랜잭션 및 배포 구성은 각각 아키텍처·데이터베이스 설계 문서에서 다룬다.
-- Community 등 MVP 제외 기능은 범위 확정 전까지 엔드포인트로 확정하지 않는다.
+- Community 등 단계별 로드맵 범위 밖의 기능은 범위 확정 전까지 엔드포인트로 확정하지 않는다. 4단계로 편성된 댓글 기능(`UC-COMMENT-*`)도 이 문서의 엔드포인트로 확정하지 않는다.
 
 ## 2. 인증·인가 및 역할 매트릭스
 
@@ -59,6 +59,8 @@
 | 뉴스레터 수신 거부 화면·처리 | 토큰 기반 허용 후보 | 해당 없음 | 해당 없음 | 해당 없음 | 토큰 검증 및 화면 응답 방식 확인 필요 |
 
 > 표의 `허용 후보`는 요구사항·유스케이스와 기존 API 명세의 내용 또는 기능 성격을 바탕으로 둔 검토 대상이며 확정 권한이 아니다.
+>
+> **적용 단계(2026-12-28)**: 뉴스 목록·상세 조회, 뉴스 주제 목록 조회, RSS 출처 등록·수정·활성화·삭제, RSS 수집 설정·현황 조회, 뉴스 관리·공개 상태 변경은 MVP다. 회원 가입·로그인·정보 수정·탈퇴·로그아웃, 일반 회원 목록 조회는 1단계, 뉴스 스크랩 등록·취소·목록 조회는 2단계, 뉴스레터 구독 설정·수신 거부는 3단계다. 관리자 2차 인증·로그인과 관리자 인증이 필요한 관리 기능의 MVP 포함 여부는 확인 필요다(`docs/01-planning/project-scope.md` 3.4절 SC-01).
 
 ## 3. 공통 규약
 
@@ -160,36 +162,36 @@
 
 ## 4. 엔드포인트 개요표
 
-아래 목록은 이전 API 명세 초안에서 추출한 엔드포인트 항목이다. 경로와 메서드는 검토 전 후보이며, 권한은 2장의 매트릭스에서 확정한다.
+아래 목록은 이전 API 명세 초안에서 추출한 엔드포인트 항목이다. 경로와 메서드는 검토 전 후보이며, 권한은 2장의 매트릭스에서 확정한다. '적용 단계'는 2026-12-28 단계별 구현 로드맵 기준이다(`docs/01-planning/project-scope.md` 3.3절).
 
-| ID | 메서드 | 경로 | 기능 | 인증·역할 |
-|---|---|---|---|---|
-| API-001 | `POST` | `/users` | 회원 가입 | 비인증 허용 후보 |
-| API-002 | `POST` | `/users/auth/login` | 회원 로그인 | 비인증 허용 후보 |
-| API-003 | `PATCH` | `/users/me` | 회원 정보 수정 | `USER` 후보 |
-| API-004 | `POST` | `/admin/auth/code` | 관리자 2차 인증 코드 요청 | 비인증 허용 후보 |
-| API-005 | `POST` | `/admin/auth/login` | 관리자 로그인 완료 | 2차 인증 절차 후보 |
-| API-006 | `POST` | `/users/auth/logout` | 사용자·관리자 공통 로그아웃 | `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN` |
-| API-007 | `POST` | `/users/account/close` | 본인 회원 탈퇴 | `USER` 후보 |
-| API-008 | `GET` | `/admin/users` | 일반 회원 목록 조회 | 관리자 역할 확인 필요 |
-| API-009 | `GET` | `/topics` | 뉴스 주제 목록 조회 | 공개(인증 불필요), 비회원·`USER`·`CONTENT_ADMIN`·`INFRA_ADMIN` |
-| API-010 | `POST` | `/rss/resources` | RSS 출처 등록 | 관리자 역할 확인 필요 |
-| API-011 | `GET` | `/rss/resources` | RSS 출처 목록 조회 | 관리자 역할 확인 필요 |
-| API-012 | `PATCH` | `/rss/resources/{rssResourceId}/activation` | RSS 출처 활성화 변경 | 관리자 역할 확인 필요 |
-| API-013 | `PATCH` | `/rss/resources/{rssResourceId}` | RSS 출처 정보 수정 | 관리자 역할 확인 필요 |
-| API-014 | `DELETE` | `/rss/resources/{rssResourceId}` | RSS 출처 삭제 | `CONTENT_ADMIN` |
-| API-015 | `PATCH` | `/rss/collect` | RSS 수집 주기 변경 | 관리자 역할 확인 필요 |
-| API-016 | `GET` | `/rss/collect/news` | RSS 수집 현황 조회 | 콘텐츠·인프라 관리자 후보 |
-| API-017 | `GET` | `/news` | 공개 뉴스 목록 조회 | 공개 허용 후보 |
-| API-018 | `GET` | `/news/{newsId}` | 뉴스 상세 조회 | 공개 허용 후보 |
-| API-019 | `GET` | `/admin/news` | 시스템 뉴스 목록 조회 | 관리자 역할 확인 필요 |
-| API-020 | `PATCH` | `/admin/news/{newsId}` | 뉴스 공개 상태 변경 | 관리자 역할 확인 필요 |
-| API-021 | `POST` | `/news/{newsId}/scrap` | 뉴스 스크랩 등록 | `USER` 후보 |
-| API-022 | `DELETE` | `/news/{newsId}/scrap` | 뉴스 스크랩 취소 | `USER` 후보 |
-| API-023 | `GET` | `/news/scrap` | 본인 스크랩 뉴스 목록 조회 | `USER` 후보 |
-| API-024 | `PATCH` | `/newsletter/subscription` | 뉴스레터 구독 여부 변경 | `USER` 후보 |
-| API-025 | `GET` | `/newsletter/unsubscribe` | 구독 취소 확인 화면 조회 | 토큰 기반 후보 |
-| API-026 | `PATCH` | `/newsletter/unsubscribe` | 뉴스레터 구독 취소 | 토큰 기반 후보 |
+| ID | 메서드 | 경로 | 기능 | 인증·역할 | 적용 단계 |
+|---|---|---|---|---|---|
+| API-001 | `POST` | `/users` | 회원 가입 | 비인증 허용 후보 | 1단계 |
+| API-002 | `POST` | `/users/auth/login` | 회원 로그인 | 비인증 허용 후보 | 1단계 |
+| API-003 | `PATCH` | `/users/me` | 회원 정보 수정 | `USER` 후보 | 1단계 |
+| API-004 | `POST` | `/admin/auth/code` | 관리자 2차 인증 코드 요청 | 비인증 허용 후보 | MVP 또는 1단계 (확인 필요, SC-01) |
+| API-005 | `POST` | `/admin/auth/login` | 관리자 로그인 완료 | 2차 인증 절차 후보 | MVP 또는 1단계 (확인 필요, SC-01) |
+| API-006 | `POST` | `/users/auth/logout` | 사용자·관리자 공통 로그아웃 | `USER`, `CONTENT_ADMIN`, `INFRA_ADMIN` | 1단계 (관리자 로그아웃은 관리자 인증 MVP 유지 시 MVP) |
+| API-007 | `POST` | `/users/account/close` | 본인 회원 탈퇴 | `USER` 후보 | 1단계 |
+| API-008 | `GET` | `/admin/users` | 일반 회원 목록 조회 | 관리자 역할 확인 필요 | 1단계 |
+| API-009 | `GET` | `/topics` | 뉴스 주제 목록 조회 | 공개(인증 불필요), 비회원·`USER`·`CONTENT_ADMIN`·`INFRA_ADMIN` | MVP (주제 포함 여부 확인 필요, SC-02) |
+| API-010 | `POST` | `/rss/resources` | RSS 출처 등록 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-011 | `GET` | `/rss/resources` | RSS 출처 목록 조회 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-012 | `PATCH` | `/rss/resources/{rssResourceId}/activation` | RSS 출처 활성화 변경 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-013 | `PATCH` | `/rss/resources/{rssResourceId}` | RSS 출처 정보 수정 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-014 | `DELETE` | `/rss/resources/{rssResourceId}` | RSS 출처 삭제 | `CONTENT_ADMIN` | MVP (관리자 인증 확인 필요, SC-01) |
+| API-015 | `PATCH` | `/rss/collect` | RSS 수집 주기 변경 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-016 | `GET` | `/rss/collect/news` | RSS 수집 현황 조회 | 콘텐츠·인프라 관리자 후보 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-017 | `GET` | `/news` | 공개 뉴스 목록 조회 | 공개 허용 후보 | MVP |
+| API-018 | `GET` | `/news/{newsId}` | 뉴스 상세 조회 | 공개 허용 후보 | MVP |
+| API-019 | `GET` | `/admin/news` | 시스템 뉴스 목록 조회 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-020 | `PATCH` | `/admin/news/{newsId}` | 뉴스 공개 상태 변경 | 관리자 역할 확인 필요 | MVP (관리자 인증 확인 필요, SC-01) |
+| API-021 | `POST` | `/news/{newsId}/scrap` | 뉴스 스크랩 등록 | `USER` 후보 | 2단계 |
+| API-022 | `DELETE` | `/news/{newsId}/scrap` | 뉴스 스크랩 취소 | `USER` 후보 | 2단계 |
+| API-023 | `GET` | `/news/scrap` | 본인 스크랩 뉴스 목록 조회 | `USER` 후보 | 2단계 |
+| API-024 | `PATCH` | `/newsletter/subscription` | 뉴스레터 구독 여부 변경 | `USER` 후보 | 3단계 |
+| API-025 | `GET` | `/newsletter/unsubscribe` | 구독 취소 확인 화면 조회 | 토큰 기반 후보 | 3단계 |
+| API-026 | `PATCH` | `/newsletter/unsubscribe` | 뉴스레터 구독 취소 | 토큰 기반 후보 | 3단계 |
 
 ## 5. 엔드포인트 상세 명세
 

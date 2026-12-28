@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-27
-- 최근 변경: 2026-12-27 PR #28 코멘트 결정 반영 — 회원 탈퇴 시 DB 삭제 커밋 후 세션 무효화·실패 시 재시도 명시(2.2.4), 비밀번호 변경 시 다른 기기(브라우저) 세션 만료를 선택적 추진 과제로 이관(2.2.4·2.6)
+- 기준일: 2026-12-28
+- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)와 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글)) 반영 — 모듈 정의·모듈별 비고에 적용 단계 표기 추가(설계 내용 변경 없음)
 - 관련 문서: `docs/01-planning/project-scope.md`, `docs/02-analysis/requirements-specification.md`
 
 
@@ -36,63 +36,65 @@
 
 DevLetter는 모듈러 모놀리스 구조로, 애플리케이션을 User, Topic, Rss, News, NewsLetter, Community 6개의 도메인 모듈로 구성한다. 각 모듈은 아래 주요 소유 데이터에 대한 관리 책임을 가지며, 다른 모듈의 데이터는 그 데이터를 소유한 모듈이 공개한 인터페이스를 통해 접근한다.
 
+**모듈과 적용 단계(2026-12-28)**: MVP는 RSS 수집 기능과 뉴스 목록 조회 기능이므로 Rss·News(뉴스 조회·관리)·Topic 모듈을 먼저 구현하고, 1단계 회원 기능에서 User 모듈, 2단계 회원 스크랩 기능에서 News 모듈의 `Scrap`, 3단계 뉴스레터 발송 기능에서 NewsLetter 모듈, 4단계 커뮤니티(댓글) 기능에서 Community 모듈을 구현한다. 관리자 인증·권한(User 모듈의 관리자 인증·`AuthCode`·`Role`)의 MVP 포함 여부와 Topic의 MVP 포함 여부는 확인 필요 사항이다(`docs/01-planning/project-scope.md` 3.4절 SC-01·SC-02).
+
 | 모듈명 | 주요 소유 데이터 | 비고 |
 |---|---|---|
-| User | `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode` | 해당사항 없음 |
-| Topic | `Topic` | 향후 뉴스 주제 관리 기능 추가(MVP 제외) |
-| Rss | `RssResource`, `RssCollectingLog` | 해당사항 없음 |
-| News | `News`, `Scrap` | `Scrap`은 회원 식별 키를 스냅샷으로 참조한다. |
-| NewsLetter | `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog` | 회원 식별 키만 스냅샷으로 참조하며, 이메일 등 회원 개인정보는 보관하지 않는다. `NewsLetterArchive`는 뉴스레터 발행 회차를 관리하는 엔티티이며, `NewsLetterArchiveNews`는 회차별 발송 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. |
-| Community | `Comment` | MVP 미구현 사항 |
+| User | `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode` | 1단계 — 회원 기능. 관리자 인증·`AuthCode`·관리자 `Role`의 MVP 포함 여부는 확인 필요(SC-01) |
+| Topic | `Topic` | MVP — 뉴스 목록 조회·분류(포함 여부 확인 필요, SC-02). 향후 뉴스 주제 관리 기능 추가(향후 개선) |
+| Rss | `RssResource`, `RssCollectingLog` | MVP — RSS 수집 기능 |
+| News | `News`, `Scrap` | MVP — 뉴스 목록 조회·공개 상태 관리(관리자 인증 확인 필요, SC-01). `Scrap`은 2단계 — 회원 스크랩 기능이며 회원 식별 키를 스냅샷으로 참조한다. |
+| NewsLetter | `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog` | 3단계 — 뉴스레터 발송 기능. 회원 식별 키만 스냅샷으로 참조하며, 이메일 등 회원 개인정보는 보관하지 않는다. `NewsLetterArchive`는 뉴스레터 발행 회차를 관리하는 엔티티이며, `NewsLetterArchiveNews`는 회차별 발송 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. |
+| Community | `Comment` | 4단계 — 커뮤니티(댓글) 기능(2026-12-28 편성, 이전 MVP 미구현) |
 
-### 1. User
+### 1. User [1단계 — 회원 기능]
 
 - **핵심 역할 및 책임**
   - 회원 정보 관리(회원 가입, 회원 정보 수정, 회원 탈퇴)
   - 역할 관리(사용자, 관리자) — 역할은 `Role.role_code`(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)로 구분한다.
   - 인증/인가 관리(로그인 상태·시도 이력, 관리자 2차 인증 코드 포함)
 - **주요 소유 데이터**: `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode`
-- **비고**: 해당사항 없음
+- **비고**: 1단계 — 회원 기능. 관리자 인증(`AuthCode`)·관리자 역할(`CONTENT_ADMIN`, `INFRA_ADMIN`)을 MVP의 RSS 수집·뉴스 관리에 최소한으로 유지할지는 확인 필요 사항이다(`SC-01`).
 
-### 2. Topic
+### 2. Topic [MVP — 확인 필요]
 
 - **핵심 역할 및 책임**
   - 사전 정의된 뉴스 주제 목록 제공(초기 주제 6건, `Topic.topic_code`로 주제 구분)
   - 뉴스 주제 식별자 검증
 - **주요 소유 데이터**: `Topic`
-- **비고**: 향후 뉴스 주제 관리 기능 추가(MVP 제외)
+- **비고**: MVP 뉴스 목록 조회의 주제 분류·필터에 사용한다(주제의 MVP 포함 여부는 확인 필요, `SC-02`). 향후 뉴스 주제 관리 기능 추가(향후 개선).
 
-### 3. Rss
+### 3. Rss [MVP — RSS 수집 기능]
 
 - **핵심 역할 및 책임**
   - RSS 출처 관리(등록/수정/비활성화/삭제)
   - RSS 뉴스 수집(News 모듈과 연계)
 - **주요 소유 데이터**: `RssResource`, `RssCollectingLog`
-- **비고**: 해당사항 없음
+- **비고**: MVP — RSS 수집 기능. RSS 출처 관리·수집 주기 설정·수집 현황 조회에 관리자 인증·권한을 포함할지는 확인 필요 사항이다(`SC-01`).
 
-### 4. News
+### 4. News [MVP — 뉴스 목록 조회·관리 / 2단계 — 회원 스크랩 기능]
 
 - **핵심 역할 및 책임**
-  - 뉴스 기사 관리(저장/공개 상태 수정/조회)
-  - 회원별 뉴스 스크랩 관리
+  - 뉴스 기사 관리(저장/공개 상태 수정/조회) — MVP
+  - 회원별 뉴스 스크랩 관리 — 2단계
 - **주요 소유 데이터**: `News`, `Scrap`
-- **비고**: `Scrap`은 회원 식별 키를 스냅샷(비외래키 식별자)으로 보관하고, 회원 탈퇴에 따른 스크랩 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다. `Scrap.news_id`는 모듈 내부 외래키이며, 뉴스 삭제 기능은 MVP 범위에서 제외되어 연쇄 삭제 정책은 도입 시 정한다.
+- **비고**: `News`는 MVP의 뉴스 목록 조회·공개 상태 관리(관리자 인증 포함 여부 확인 필요, `SC-01`), `Scrap`은 2단계 회원 스크랩 기능에서 구현한다. `Scrap`은 회원 식별 키를 스냅샷(비외래키 식별자)으로 보관하고, 회원 탈퇴에 따른 스크랩 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다. `Scrap.news_id`는 모듈 내부 외래키이며, 뉴스 삭제 기능은 MVP 범위에서 제외되어 연쇄 삭제 정책은 도입 시 정한다.
 
-### 5. NewsLetter
+### 5. NewsLetter [3단계 — 뉴스레터 발송 기능]
 
 - **핵심 역할 및 책임**
   - 뉴스레터 수신 여부 관리
   - 뉴스레터 발행 회차(`NewsLetterArchive`) 관리
   - 뉴스레터 발송 이력 관리
 - **주요 소유 데이터**: `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog`
-- **비고**: `NewsLetterArchive`는 뉴스 발행 회차를 관리하기 위한 엔티티로, 뉴스레터 발송 기능과 관련된 엔티티로 간주한다. `NewsLetterArchiveNews`는 발송 회차에 포함된 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. 회원별 발송 이력(`NewsLetterLog`)은 회원 식별 키와 함께 발행 회차를 참조해 회차 단위로 발송 결과를 구분하며, 발행 회차의 세부 속성과 관계는 데이터 모델 설계 단계에서 확정한다. `Subscription`·`NewsLetterLog`는 회원 식별 키만 스냅샷(비외래키 식별자)으로 보관한다. 발송에 필요한 회원 이메일 주소는 뉴스레터 발송 Job(기술/인프라 계층)이 User 모듈의 공개 인터페이스로 조회해 전달하므로, 이 모듈은 User 모듈에 의존하지 않는다. 회원 탈퇴에 따른 `Subscription` 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다.
+- **비고**: 3단계 — 뉴스레터 발송 기능에서 구현한다. `NewsLetterArchive`는 뉴스 발행 회차를 관리하기 위한 엔티티로, 뉴스레터 발송 기능과 관련된 엔티티로 간주한다. `NewsLetterArchiveNews`는 발송 회차에 포함된 뉴스와 노출 순서를 관리하는 매핑 엔티티이다. 회원별 발송 이력(`NewsLetterLog`)은 회원 식별 키와 함께 발행 회차를 참조해 회차 단위로 발송 결과를 구분하며, 발행 회차의 세부 속성과 관계는 데이터 모델 설계 단계에서 확정한다. `Subscription`·`NewsLetterLog`는 회원 식별 키만 스냅샷(비외래키 식별자)으로 보관한다. 발송에 필요한 회원 이메일 주소는 뉴스레터 발송 Job(기술/인프라 계층)이 User 모듈의 공개 인터페이스로 조회해 전달하므로, 이 모듈은 User 모듈에 의존하지 않는다. 회원 탈퇴에 따른 `Subscription` 삭제는 이 모듈이 공개한 삭제 기능으로 수행한다.
 
-### 6. Community
+### 6. Community [4단계 — 커뮤니티(댓글) 기능]
 
 - **핵심 역할 및 책임**
   - 댓글 관리(등록/수정/삭제/공개 여부)
 - **주요 소유 데이터**: `Comment`
-- **비고**: MVP 미구현 사항. 댓글의 작성자 정보는 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈의 공개 인터페이스를 호출해 조회하며(모듈 설계 특이사항 4·7항), 이 방식은 댓글 기능 도입 시 적용한다.
+- **비고**: 4단계 — 커뮤니티(댓글) 기능(2026-12-28 편성, 이전 MVP 미구현). 댓글의 작성자 정보는 회원 테이블과 직접 조인(LEFT JOIN)하지 않고 User 모듈의 공개 인터페이스를 호출해 조회하며(모듈 설계 특이사항 4·7항), 이 방식은 댓글 기능 도입 시 적용한다.
 
 ## 모듈 설계 특이사항
 

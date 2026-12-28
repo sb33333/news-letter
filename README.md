@@ -2,17 +2,29 @@
 
 - 문서 단계: 공통
 - 문서 상태: 작성 완료
-- 기준일: 2026-12-27
-- 최근 변경: 2026-12-27 클래스 설계서(`docs/03-design/class-design.md`) 초안이 반영되어 문서 목록의 상태 표기를 `작성 예정`에서 `작성 중`으로 갱신
+- 기준일: 2026-12-28
+- 최근 변경: 2026-12-28 MVP 범위를 'RSS 수집 기능·뉴스 목록 조회 기능'으로 축소하고 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글))을 저장소 소개와 문서 목록에 반영
 
-개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하고, 회원에게 뉴스레터와 스크랩 기능을 제공합니다. 댓글 등 커뮤니티 기능은 MVP 이후 확장 대상입니다.
+개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하는 것을 MVP로 추진합니다.
+
+## MVP 및 단계별 구현 범위
+
+| 적용 단계 | 범위 |
+|---|---|
+| MVP | RSS 수집 기능, 뉴스 목록 조회 기능 |
+| 1단계 | 회원 기능 |
+| 2단계 | 회원 스크랩 기능 |
+| 3단계 | 뉴스레터 발송 기능 |
+| 4단계 | 커뮤니티(댓글) 기능 |
+
+단계별 상세 범위와 확인 필요 사항은 [목표 및 범위](docs/01-planning/project-scope.md) 3장을 따른다.
 
 ## 문서
 
 | 디렉터리 | 내용 |
 |---|---|
 | [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
-| [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [MVP 제외 기능 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
+| [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [4단계(커뮤니티) 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
 | [`docs/03-design/`](docs/03-design/) | [아키텍처](docs/03-design/architecture.md) (작성 중), [데이터베이스 설계서](docs/03-design/database-design.md) (작성 중), [API 명세서](docs/03-design/api-specification.md) (작성 중), [클래스 설계서](docs/03-design/class-design.md) (작성 중) |
 | [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
 | [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |

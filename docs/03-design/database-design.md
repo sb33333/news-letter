@@ -3,8 +3,8 @@
 
 - 문서 단계: 설계
 - 문서 상태: 작성 중
-- 기준일: 2026-12-26
-- 최근 변경: 2026-12-26 7장에 RSS 수집 주기·수집 시작 시각 저장 보류와 `Role.role_code` API·화면 미노출 확정 반영
+- 기준일: 2026-12-28
+- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)와 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글)) 반영 — 도메인별 적용 단계 표기 추가, 7장에 확인 필요 사항(SC-01·SC-02) 기록(스키마 변경 없음)
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/03-design/architecture.md`
 
 ## 1. 설계 개요 및 아키텍처 원칙
@@ -13,6 +13,8 @@
 - **대상 시스템**: DevLetter (개발자·IT 종사자 대상 RSS 기반 IT 뉴스 큐레이션 및 정기 이메일 뉴스레터 서비스)
 - **아키텍처**: 단일 배포 단위 기반 모듈러 모놀리스(Modular Monolith)
 - **목표 DBMS 기준**: Oracle RDB / JPA 기반 영속화 모델
+
+**도메인과 적용 단계(2026-12-28)**: MVP는 RSS 수집 기능(Rss 도메인)과 뉴스 목록 조회 기능(News 도메인의 `News`, Topic 도메인 — 포함 여부 확인 필요, `SC-02`)이다. User 도메인은 1단계 회원 기능, `Scrap`은 2단계 회원 스크랩 기능, NewsLetter 도메인은 3단계 뉴스레터 발송 기능, Community 도메인(`Comment`)은 4단계 커뮤니티(댓글) 기능에서 구현한다. 관리자 인증·권한(`AuthCode`·관리자 `Role`)의 MVP 포함 여부는 확인 필요 사항이다(`docs/01-planning/project-scope.md` 3.4절 SC-01). 스키마는 변경하지 않는다.
 
 ### 1.2 핵심 데이터 설계 원칙
 1. **모듈별 데이터 소유권 및 경계 유지**
@@ -37,32 +39,32 @@
 
 ## 2. 도메인별 엔티티 관계 요약
 
-### 2.1 User 도메인
+### 2.1 User 도메인 (1단계 — 회원 기능)
 - `User` (1) ── (N) `UserRole` (N) ── (1) `Role`: 회원과 역할의 다대다 해소 매핑. 역할 마스터는 `role_code`로 역할 코드(`USER`, `CONTENT_ADMIN`, `INFRA_ADMIN`)를 지정하고 `role_id`는 대리 식별자로 쓴다.
 - `User` (1) ── (1) `LoginStatus`: 회원별 실시간 로그인 실패 횟수 및 마지막 실패 일시 상태 관리
 - `User` (1) ── (N) `LoginLog`: 로그인 시도마다 1행씩 적재되는 순수 감사/보안 이력 (비FK 스냅샷 참조)
 - `User` (1) ── (N) `AuthCode`: 관리자 2차 로그인 인증 코드 발급·만료·사용 이력 (비FK 스냅샷 참조)
 
-### 2.2 Topic 도메인
+### 2.2 Topic 도메인 (MVP — 포함 여부 확인 필요)
 - `Topic`: 사전 정의 뉴스 주제 마스터. `topic_code`로 주제 코드를 지정하고 `topic_id`는 대리 식별자로 쓴다(`RssResource`, `News`에서 `topic_id` 스냅샷 참조).
 
-### 2.3 Rss 도메인
+### 2.3 Rss 도메인 (MVP — RSS 수집 기능)
 - `RssResource` (1) ── (N) `RssCollectingLog`: RSS 출처별 피드 수집 실행 및 실패 이력 (비FK 스냅샷 참조)
 - `RssResource` ──> `Topic`: 기본 뉴스 주제 식별자(`topic_id`) 스냅샷 참조
 
-### 2.4 News 도메인
+### 2.4 News 도메인 (MVP — 뉴스 목록 조회·관리 / 2단계 — 회원 스크랩 기능)
 - `News` (1) ── (N) `Scrap`: 회원별 뉴스 스크랩 매핑 (`Scrap.news_id`는 모듈 내부 FK)
 - `News` ──> `RssResource`, `Topic`: 출처 식별자(`rss_resource_id`) 및 주제 식별자(`topic_id`) 스냅샷 참조(비FK)
 - `Scrap` ──> `User`: 회원 식별자(`user_id`) 스냅샷 참조(비FK)
 - `Scrap` ── `News`: 뉴스 식별자(`news_id`) 모듈 내부 FK 참조
 
-### 2.5 NewsLetter 도메인
+### 2.5 NewsLetter 도메인 (3단계 — 뉴스레터 발송 기능)
 - `Subscription` ──> `User`: 회원별 뉴스레터 구독/수신 동의 상태 (`user_id` 스냅샷 참조)
 - `NewsLetterArchive` (1) ── (N) `NewsLetterArchiveNews`: 발송 회차 메타데이터와 회차별 발송 뉴스(최신 공개 10건 및 노출 순서) 분리 관리
 - `NewsLetterArchiveNews` ──> `News`: 발송 시점 기준 선택된 뉴스 식별자(`news_id`) 스냅샷 보관
 - `NewsLetterLog` ──> `NewsLetterArchive`, `User`: 회차별·회원별 메일 발송 결과(성공/실패, 실패 사유) 이력
 
-### 2.6 Community 도메인 (MVP 제외 · 향후 확장 경계)
+### 2.6 Community 도메인 (4단계 — 커뮤니티(댓글) 기능 · 이전 MVP 제외)
 - `Comment`: 뉴스 댓글 및 대댓글(`parent_comment_id`는 `Comment` 자기 참조 모듈 내부 FK), 작성자(`user_id`) 및 뉴스(`news_id`) 스냅샷 참조(비FK)
 
 ---
@@ -71,7 +73,7 @@
 
 > **타입 표기 기준**: 논리 타입(`long`, `문자열(N)`, `number`, `number(1)`, `timestamp`)은 Oracle RDB 기준 `NUMBER(19)`, `VARCHAR2(N)`(본문 확장 시 `CLOB`), `NUMBER`, `NUMBER(1)`(0: false / 1: true), `TIMESTAMP`에 대응한다.
 
-### 3.1 User 도메인
+### 3.1 User 도메인 (1단계 — 회원 기능)
 
 #### `User` (회원 계정)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -135,7 +137,7 @@
 
 ---
 
-### 3.2 Topic 도메인
+### 3.2 Topic 도메인 (MVP — 포함 여부 확인 필요)
 
 #### `Topic` (뉴스 주제 마스터)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -150,7 +152,7 @@
 
 ---
 
-### 3.3 Rss 도메인
+### 3.3 Rss 도메인 (MVP — RSS 수집 기능)
 
 #### `RssResource` (RSS 출처)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -176,7 +178,7 @@
 
 ---
 
-### 3.4 News 도메인
+### 3.4 News 도메인 (MVP — 뉴스 목록 조회·관리 / `Scrap`은 2단계 — 회원 스크랩 기능)
 
 #### `News` (뉴스 기사)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -209,7 +211,7 @@
 
 ---
 
-### 3.5 NewsLetter 도메인
+### 3.5 NewsLetter 도메인 (3단계 — 뉴스레터 발송 기능)
 
 #### `Subscription` (뉴스레터 구독 상태)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -255,7 +257,7 @@
 
 ---
 
-### 3.6 Community 도메인 (MVP 제외 · 향후 확장)
+### 3.6 Community 도메인 (4단계 — 커뮤니티(댓글) 기능 · 이전 MVP 제외)
 
 #### `Comment` (뉴스 댓글)
 | 컬럼명 | 설명 | 데이터 타입 | 제약조건 / 비고 |
@@ -333,7 +335,7 @@
 | **선행 물리 삭제 (User 모듈 내부)** | `UserRole`, `LoginStatus` | `user_id` 기준 선행 물리 삭제 | `User` 삭제 전 모듈 내부에서 먼저 제거하여 FK 제약 충돌 방지 |
 | **선행 물리 삭제 (타 모듈 위임)** | `Scrap` (`News` 모듈), `Subscription` (`NewsLetter` 모듈) | 각 소유 모듈 공개 인터페이스 호출로 선행 물리 삭제 | `User` 삭제 전 각 모듈의 삭제 API를 호출해 연관 데이터 정리 |
 | **이력·기록 보존** | `LoginLog`, `AuthCode`, `NewsLetterLog` | 데이터 유지 (비FK `user_id` 스냅샷만 보관) | 보안 감사, 발송 증빙 목적 유지 (개인정보 미포함) |
-| **향후 확장 보존** | `Comment` (`Community` 모듈, MVP 제외) | 데이터 유지 (비FK `user_id` 스냅샷만 보관) | 회원 정보 매핑 불가 시 화면에 `'탈퇴한 회원'`으로 표시 |
+| **향후 확장 보존** | `Comment` (`Community` 모듈, 4단계 — 커뮤니티(댓글) 기능) | 데이터 유지 (비FK `user_id` 스냅샷만 보관) | 회원 정보 매핑 불가 시 화면에 `'탈퇴한 회원'`으로 표시 |
 
 ### 5.3 논리 삭제(Soft Delete) 정책 (`RssResource`)
 - **삭제 처리**: `RssResource` 삭제 요청 시 물리 삭제하지 않고 `deleted = 1` (및 필요 시 `active = 0`) 상태로 변경한다.
@@ -391,8 +393,9 @@
 
 | 구분 | 미결 사항 | 현재 상태 |
 | :--- | :--- | :--- |
-| 댓글 | 비공개 처리 정보(비공개 처리일·비공개 처리 사유) 저장 위치 — `Comment` 컬럼 추가 vs 별도 비공개 처리 이력 엔티티 | 저장 필요성은 확정(`FR-COMMENT-005`, `UC-COMMENT-006`). 저장 위치는 미결이며 댓글 기능 도입 시 확정 |
-| 뉴스 | 삭제 상태 표기 방식 — `status` 값 확장 vs `status` 2값(`1` 공개·`0` 비공개) + `deleted` 컬럼(`0` 미삭제·`1` 삭제) | 뉴스 삭제 기능은 MVP 제외. 향후 도입 시 확정하고, `Scrap` 등 연관 데이터 정리 정책도 함께 정한다 |
+| 범위 | MVP 축소(2026-12-28)에 따른 관리자 인증·권한(`AuthCode`·관리자 `Role`)의 MVP 포함 여부(SC-01)와 `News`·`Topic`의 MVP 포함 여부(SC-02) | 확인 필요 — `docs/01-planning/project-scope.md` 3.4절. 확정 전까지 현재 스키마를 보존 |
+| 댓글 | 비공개 처리 정보(비공개 처리일·비공개 처리 사유) 저장 위치 — `Comment` 컬럼 추가 vs 별도 비공개 처리 이력 엔티티 | 저장 필요성은 확정(`FR-COMMENT-005`, `UC-COMMENT-006`). 저장 위치는 미결이며 댓글 기능(4단계 — 커뮤니티(댓글) 기능) 도입 시 확정 |
+| 뉴스 | 삭제 상태 표기 방식 — `status` 값 확장 vs `status` 2값(`1` 공개·`0` 비공개) + `deleted` 컬럼(`0` 미삭제·`1` 삭제) | 뉴스 삭제 기능은 단계별 범위 밖(향후 개선). 향후 도입 시 확정하고, `Scrap` 등 연관 데이터 정리 정책도 함께 정한다 |
 | 뉴스 | `News.news_issue_date`가 `NULL`인 뉴스의 정렬·필터 기준 | 향후 과제 |
 | 뉴스 | URL 정규화(스킴·호스트 소문자화, `utm_*` 등 트래킹 쿼리 파라미터 제거) 도입 시점과 '정규화 URL' 컬럼 | 2026-12-17 사용자 확정으로 MVP는 원문 URL을 가공 없이 저장·비교하고 정규화는 향후 과제로 분리(`FR-RSS-002`, `RV-007`·`RV-037`). 도입 시 `normalized_url` 유니크 컬럼을 추가해 그 값으로 중복 판별 |
 | 뉴스레터 | 발행 회차의 제목·상태 등 추가 속성 필요 여부, 회차 삭제 정책(회차 삭제 유스케이스 없음) | 미정. `NewsLetterArchiveNews.archive_id`는 모듈 내부 FK이므로 회차 삭제 시 선행 삭제 필요 |
