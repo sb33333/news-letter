@@ -3,7 +3,7 @@
 - 문서 단계: 요구사항 분석
 - 문서 상태: 검토 완료 (2026-12-17, requirements-comparison.md RV-001 ~ RV-045 반영)
 - 기준일: 2026-12-28
-- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)와 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글)) 반영 — 유스케이스별 적용 단계 열 추가(3장·4장), SC-01 (B)·SC-02 (A) 확정 반영(관리자 유스케이스는 1단계, 뉴스 주제는 MVP)
+- 최근 변경: 2026-12-28 PR #30 후속 코멘트 반영 — MVP RSS 수집 주기 초기값(애플리케이션 기동 1시간 후 첫 수집·이후 24시간 주기)과 수집한 뉴스의 기본 공개 상태(`News.status` 기본값 `1` 공개) 확정을 5장 검토 결과 표에 반영
 - 관련 문서: `docs/02-analysis/requirements-specification.md`, `docs/02-analysis/actor-definition.md`, `docs/02-analysis/use-case-specification.md`, `docs/02-analysis/deferred-features-use-case.md`, `docs/02-analysis/requirements-comparison.md`
 - 유스케이스 ID 형식: `UC-{DOMAIN}-{번호}`
 - 기능 요구사항 ID 형식: `FR-{DOMAIN}-{번호}`
@@ -232,7 +232,8 @@
 | 뉴스 삭제 상태 | 뉴스 삭제는 MVP 제외, 향후 `status` 값 확장 또는 `deleted` 컬럼 추가 방식 검토 | 결정 완료 (RV-042) | FR-NEWS-002, docs/03-design/database-design.md |
 | 초기 데이터 | `Topic` 6건(`AI`·`SECURITY`·`SOFTWARE_DEV`·`CLOUD_INFRA`·`DATA_ENGINEERING`·`TECH_TRENDS`)·`Role` 3건(`USER` 일반 회원·`CONTENT_ADMIN`·`INFRA_ADMIN`) 초기 데이터와 `topic_code`·`role_code`(업무 식별자)·`topic_id`·`role_id`(대리 식별자) 구조 확정(2026-12-25 컬럼명 변경), 명칭(`topic_desc`·`role_desc`) 유니크 없음, Topic API 필드는 `topicCode`로 확정(2026-12-25, 뉴스 주제 목록·RSS 출처 목록 응답), `Role.role_code`는 API·화면에 노출하지 않음(2026-12-26) | 결정 완료 (RV-043, 2026-12-26 갱신) | FR-TOPIC-001, FR-ADMIN-002, docs/03-design/database-design.md 6장 |
 | 스크랩 정렬 | 스크랩 목록은 스크랩 등록일·뉴스 식별자 내림차순 고정 정렬, 사용자 선택 정렬은 향후 개선 과제로 이관 | 결정 완료 (RV-045, 2026-12-26) | FR-SCRAP-003, UC-SCRAP-003 |
-| RSS 수집 주기 | 수집 주기는 시간 단위, 0이면 수집 중단·1 이상이면 n시간마다 수집 실행, 수집 시작 시각 설정 가능, 수집 주기·시작 시각은 아직 DB에 저장하지 않음 | 결정 완료 (2026-12-26) | FR-RSS-002, UC-RSS-006, docs/03-design/api-specification.md API-015 |
+| RSS 수집 주기 | 수집 주기는 시간 단위, 0이면 수집 중단·1 이상이면 n시간마다 수집 실행, 수집 시작 시각 설정 가능, 수집 주기·시작 시각은 아직 DB에 저장하지 않음. MVP 수집 주기 초기값은 애플리케이션 기동 1시간 후 첫 수집·이후 24시간 주기 (2026-12-28 확정) | 결정 완료 (2026-12-26, 2026-12-28 갱신) | FR-RSS-002, UC-RSS-005, UC-RSS-006, docs/03-design/api-specification.md API-015 |
+| 수집 뉴스 기본 공개 상태 | 새로 수집한 뉴스의 `News.status` 기본값은 `1`(공개/PUBLISHED) (2026-12-28 확정) | 결정 완료 (2026-12-28) | FR-NEWS-001, FR-RSS-002, UC-RSS-005, docs/03-design/database-design.md 3.4 |
 | 뉴스 주제 목록 조회 권한 | 뉴스 주제 목록 조회(UC-TOPIC-001)의 주요 액터와 API-009 허용 역할에 인프라 관리자를 포함하고 인증 없이 조회 가능 (2026-12-26 추가 코멘트) | 결정 완료 (2026-12-26) | FR-TOPIC-001, UC-TOPIC-001, docs/03-design/api-specification.md API-009 |
 | 회원 이메일 | 회원 이메일 주소는 수정할 수 없는 필드 | 결정 완료 (2026-12-26 추가 코멘트) | FR-MEMBER-002, UC-MEMBER-002, docs/03-design/api-specification.md API-003 |
 | 인덱스 | `News(created_at DESC)`·`NewsLetterLog(archive_id)` 추가, `UserRole(user_id)` 제거, `news_issue_date` NULL 정렬 기준은 향후 과제 | 결정 완료 (RV-044) | docs/03-design/database-design.md 4·7장 |
