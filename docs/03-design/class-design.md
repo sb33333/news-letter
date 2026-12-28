@@ -4,7 +4,7 @@
 - 문서 단계: 설계
 - 문서 상태: 작성 중
 - 기준일: 2026-12-28
-- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)와 단계별 구현 로드맵(1단계 회원, 2단계 회원 스크랩, 3단계 뉴스레터 발송, 4단계 커뮤니티(댓글)) 반영 — 설계 범위 표·모듈별 클래스 목록·처리 흐름 제목에 적용 단계 표기 추가, 7장에 확인 필요 사항(SC-01·SC-02) 추가(클래스 설계 내용 변경 없음)
+- 최근 변경: 2026-12-28 MVP 범위 축소(RSS 수집·뉴스 목록 조회)·단계별 구현 로드맵 반영 및 SC-01 (B)·SC-02 (A) 확정 — 설계 범위 표·모듈별 클래스 목록·처리 흐름 제목의 적용 단계 표기 갱신(관리자 인증·권한·관리자 관리 기능은 1단계, Topic은 MVP), 7장 범위 경계 행 제거(클래스 설계 내용 변경 없음)
 - 관련 문서: `docs/03-design/architecture.md`, `docs/03-design/database-design.md`, `docs/03-design/api-specification.md`, `docs/02-analysis/use-case-specification.md`
 
 > 이하 내용은 초안이다. 초안에서 확정되지 않았거나 다른 문서와 맞지 않는 항목은 `[확인 필요]`로 표시하고 7장에 정리한다.
@@ -30,14 +30,14 @@
 
 | 구분 | 범위 |
 |---|---|
-| MVP (RSS 수집·뉴스 목록 조회) | Rss, News(`News` 뉴스 조회·관리), Topic 모듈의 핵심 컴포넌트와 경계 인터페이스 및 협력 흐름 (Topic의 MVP 포함 여부는 확인 필요, `SC-02`) |
-| 1단계 — 회원 기능 | User 도메인 모듈(회원·인증·관리자 인증 포함. 관리자 인증의 MVP 포함 여부는 확인 필요, `SC-01`) |
+| MVP (RSS 자동 수집·뉴스 목록 조회) | Rss(RSS 자동 수집), News(`News` 뉴스 목록 조회), Topic 모듈의 핵심 컴포넌트와 경계 인터페이스 및 협력 흐름 (관리자 인증·권한과 관리자 관리 기능은 1단계) |
+| 1단계 — 회원 기능 | User 도메인 모듈(회원·인증·관리자 인증·권한 포함)과 관리자 관리 기능(RSS 출처 관리·수집 주기 설정/현황 조회·`News` 공개 상태 관리·회원 현황 조회) |
 | 2단계 — 회원 스크랩 기능 | News 도메인의 `Scrap` 관련 컴포넌트 |
 | 3단계 — 뉴스레터 발송 기능 | NewsLetter 도메인 모듈 |
 | 4단계 — 커뮤니티(댓글) 기능 | Community 도메인 — 패키지 및 공개 계약 수준만 예약(2026-12-28 편성, 이전 MVP 제외) |
 | 횡단 관심사 | 인증·인가 필터, 예외 매핑, 스케줄러·잡 등 특정 도메인에 한정되지 않은 기술 계층 |
 
-> 2026-12-28 범위 재정의로 클래스 설계는 기존 5개 도메인(User, Rss, NewsLetter, Topic, News) 초안을 보존하되, 적용 단계를 MVP → 1단계(User) → 2단계(`Scrap`) → 3단계(NewsLetter) → 4단계(Community) 순으로 표시한다(`docs/01-planning/project-scope.md` 3.3절).
+> 2026-12-28 범위 재정의로 클래스 설계는 기존 5개 도메인(User, Rss, NewsLetter, Topic, News) 초안을 보존하되, 적용 단계를 MVP → 1단계(User·관리자 기능) → 2단계(`Scrap`) → 3단계(NewsLetter) → 4단계(Community) 순으로 표시한다. SC-01 (B)·SC-02 (A) 확정(2026-12-28)에 따라 관리자 인증·권한·관리자 관리 기능은 1단계, `Topic`은 MVP로 표기했다(`docs/01-planning/project-scope.md` 3.3~3.4절).
 
 - **관련 문서**: `docs/03-design/architecture.md` 2장(모듈 정의), `docs/01-planning/project-scope.md`
 
@@ -93,11 +93,11 @@
 
 | 모듈 | 주요 소유 데이터 | 역할 | 적용 단계 |
 |---|---|---|---|
-| User | `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode` | 회원 정보의 생성·수정·삭제 및 역할 규칙을 담당한다. 회원 탈퇴 시 News·NewsLetter 모듈의 인터페이스를 사용해 연관 데이터 정리를 위임한다. | 1단계 — 회원 기능 (관리자 인증의 MVP 포함 여부 확인 필요, `SC-01`) |
-| Rss | `RssResource`, `RssCollectingLog` | RSS 출처의 생성·수정·삭제 및 RSS 자원 수집을 담당한다. RSS 출처에서 뉴스 정보를 수집한 후 News 모듈에 저장을 위임한다. | MVP — RSS 수집 기능 |
-| News | `News`, `Scrap` | 뉴스 기사 관리(저장·공개 상태 수정·조회) 및 회원별 뉴스 스크랩 관리 | MVP(`News` 뉴스 조회·관리) / 2단계(`Scrap`) |
+| User | `User`, `Role`, `UserRole`, `LoginStatus`, `LoginLog`, `AuthCode` | 회원 정보의 생성·수정·삭제 및 역할 규칙을 담당한다. 회원 탈퇴 시 News·NewsLetter 모듈의 인터페이스를 사용해 연관 데이터 정리를 위임한다. | 1단계 — 회원 기능 (관리자 인증·권한 포함) |
+| Rss | `RssResource`, `RssCollectingLog` | RSS 출처의 생성·수정·삭제 및 RSS 자원 수집을 담당한다. RSS 출처에서 뉴스 정보를 수집한 후 News 모듈에 저장을 위임한다. | MVP — RSS 자동 수집 / 1단계 — RSS 출처 관리·수집 주기/현황 |
+| News | `News`, `Scrap` | 뉴스 기사 관리(저장·공개 상태 수정·조회) 및 회원별 뉴스 스크랩 관리 | MVP(`News` 뉴스 목록 조회) / 1단계(`News` 공개 상태 관리) / 2단계(`Scrap`) |
 | NewsLetter | `Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog` | 뉴스레터 회차, 발송 정보 | 3단계 — 뉴스레터 발송 기능 |
-| Topic | `Topic` | 뉴스 주제 정보 | MVP — 포함 여부 확인 필요(`SC-02`) |
+| Topic | `Topic` | 뉴스 주제 정보 | MVP — 뉴스 목록 조회·분류 |
 | Community | `Comment` | 4단계로 편성 — 패키지 및 공개 계약 수준만 예약한다(2026-12-28, 이전 MVP 제외). | 4단계 — 커뮤니티(댓글) 기능 |
 
 - 소유 데이터 명칭은 초안 표기를 `docs/03-design/architecture.md` 2장(모듈 정의)·`docs/03-design/database-design.md` 2장의 엔티티명에 맞췄고, 초안에 역할 설명이 없던 News·Community 모듈의 역할 문구는 `docs/03-design/architecture.md` 2장과 초안 1.2절을 기준으로 보완했다.
@@ -120,7 +120,7 @@
 | `user.internal.AuthCodeRepository` | 엔티티 영속성 관리 |
 | `user.internal.domain.*` | 엔티티 클래스 |
 
-**Rss 모듈** — MVP(RSS 수집 기능)
+**Rss 모듈** — MVP(RSS 자동 수집) / 1단계(RSS 출처 관리·수집 주기/현황)
 
 | 클래스 | 설명 |
 |---|---|
@@ -129,7 +129,7 @@
 | `rss.internal.RssResourceService` | RSS 출처 관리(등록·수정·활성화·삭제) |
 | `rss.internal.RssCollectingService` | RSS 뉴스 수집 및 수집 결과 기록 |
 
-**News 모듈** — MVP(뉴스 목록 조회·관리) / 2단계(`Scrap` 회원 스크랩 기능)
+**News 모듈** — MVP(뉴스 목록 조회) / 1단계(뉴스 공개 상태 관리) / 2단계(`Scrap` 회원 스크랩 기능)
 
 | 클래스 | 설명 |
 |---|---|
@@ -155,7 +155,7 @@
 | `newsletter.internal.NewsletterIssueService` | 뉴스레터 회차·발송·발송 이력 관리 |
 | `newsletter.internal.domain.*` | 엔티티 클래스(`Subscription`, `NewsLetterArchive`, `NewsLetterArchiveNews`, `NewsLetterLog`) |
 
-**Topic 모듈** — MVP(뉴스 주제 목록 조회·분류, 포함 여부 확인 필요)
+**Topic 모듈** — MVP(뉴스 주제 목록 조회·분류)
 
 | 클래스 | 설명 |
 |---|---|
@@ -336,7 +336,7 @@
 
 ## 7. 결정·확인 필요 사항
 
-초안을 다른 설계 문서·요구사항과 대조하면서 찾은 확인 필요 사항이다. 확정 전까지는 초안의 내용을 유지한다.
+초안을 다른 설계 문서·요구사항과 대조하면서 찾은 확인 필요 사항이다. 확정 전까지는 초안의 내용을 유지한다. 2026-12-28 SC-01 (B)·SC-02 (A) 확정으로 범위 경계(관리자 인증·권한·관리자 관리 기능은 1단계, `Topic`은 MVP)는 1.2절·2.2절에 반영했으며 아래 표에서 제외한다.
 
 | 구분 | 확인 필요 사항 | 현재 상태·의견 |
 |---|---|---|
@@ -350,4 +350,3 @@
 | 처리 흐름 | 4.3.2절은 "뉴스레터 구독 신청"만 다룬다. `UC-LETTER-002`(뉴스레터 수신 설정 변경)의 수신 해지·수신 거부 토큰 흐름이 초안에 없다. | `[확인 필요]` |
 | 처리 흐름 | 4.4.1절 회원 탈퇴 흐름에 확정된 `UC-MEMBER-003`·`docs/03-design/database-design.md` 5.2절·`RV-023`의 ① 현재 비밀번호 검증, ② `UserRole`·`LoginStatus` 선행 삭제 후 `User` 삭제·커밋, ③ 커밋 후 모든 세션 무효화(실패 시 재시도)가 빠져 있다. | 확정 정책을 반영할지 확인 필요. `[확인 필요]` |
 | 미작성 | 4.2절 클래스 간 의존 관계, 4.4.2절 RSS 수집(`UC-RSS-005`), 4.4.3절 뉴스레터 발송(`UC-LETTER-001`) 및 `job` 패키지의 Job 클래스가 초안에 없다. | 작성 예정. `[확인 필요]` |
-| 적용 단계 경계 | MVP 축소(2026-12-28)에 따라 관리자 인증·권한(`User` 모듈의 관리자 인증·`AuthCode`·관리자 `Role`)을 MVP에 최소 유지할지(SC-01)와 `Topic` 모듈·뉴스 주제 필터를 MVP에 포함할지(SC-02) 확인이 필요하다. User 모듈은 1단계, `Scrap`은 2단계, NewsLetter 모듈은 3단계, Community 모듈은 4단계로 표시했다. | 확인 필요 — `docs/01-planning/project-scope.md` 3.4절. 확정 전까지 초안 내용을 유지. `[확인 필요]` |
