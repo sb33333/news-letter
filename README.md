@@ -2,17 +2,33 @@
 
 - 문서 단계: 공통
 - 문서 상태: 작성 완료
-- 기준일: 2026-12-27
-- 최근 변경: 2026-12-27 클래스 설계서(`docs/03-design/class-design.md`) 초안이 반영되어 문서 목록의 상태 표기를 `작성 예정`에서 `작성 중`으로 갱신
+- 기준일: 2026-12-28
+- 최근 변경: 2026-12-28 PR #30 후속 코멘트 반영 — MVP RSS 수집 주기 초기값(애플리케이션 기동 1시간 후 첫 수집·이후 24시간 주기)과 수집한 뉴스의 기본 공개 상태(공개, `News.status = 1`) 확정을 MVP 범위 안내에 추가
 
-개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하고, 회원에게 뉴스레터와 스크랩 기능을 제공합니다. 댓글 등 커뮤니티 기능은 MVP 이후 확장 대상입니다.
+개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하는 것을 MVP로 추진합니다.
+
+## MVP 및 단계별 구현 범위
+
+| 적용 단계 | 범위 |
+|---|---|
+| MVP | RSS 수집 기능(RSS 자동 수집), 뉴스 목록 조회 기능(공개 뉴스 목록·상세·필터, 뉴스 주제 목록·분류) |
+| 1단계 | 회원 기능(관리자 인증·권한·관리자 관리 기능 포함) |
+| 2단계 | 회원 스크랩 기능 |
+| 3단계 | 뉴스레터 발송 기능 |
+| 4단계 | 커뮤니티(댓글) 기능 |
+
+- SC-01 (B) 확정: MVP에는 관리자 인증·권한 없이 내부/스케줄러 실행과 공개 조회만 두며, RSS 출처·뉴스 공개 상태는 DB 직접 입력으로 운영합니다. 관리자 인증·권한과 관리자 관리 기능(RSS 출처 관리, RSS 수집 주기 설정·수집 현황 조회, 뉴스 공개 상태 관리)은 1단계에서 구현합니다.
+- SC-02 (A) 확정: 뉴스 주제 목록 조회·주제 분류·주제 필터를 MVP 뉴스 목록 조회에 포함합니다.
+- MVP 운영 초기값(2026-12-28 PR #30 후속 코멘트 확정): RSS 수집 주기 초기값은 애플리케이션 기동 1시간 후 첫 수집·이후 24시간 주기이며, 수집한 뉴스의 공개 상태 기본값은 '공개'(`News.status = 1`)입니다.
+
+단계별 상세 범위와 확정 사항은 [목표 및 범위](docs/01-planning/project-scope.md) 3장을 따른다.
 
 ## 문서
 
 | 디렉터리 | 내용 |
 |---|---|
 | [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
-| [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [MVP 제외 기능 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
+| [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [4단계(커뮤니티) 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
 | [`docs/03-design/`](docs/03-design/) | [아키텍처](docs/03-design/architecture.md) (작성 중), [데이터베이스 설계서](docs/03-design/database-design.md) (작성 중), [API 명세서](docs/03-design/api-specification.md) (작성 중), [클래스 설계서](docs/03-design/class-design.md) (작성 중) |
 | [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
 | [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |
