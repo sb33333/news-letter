@@ -2,8 +2,8 @@
 
 - 문서 단계: 공통
 - 문서 상태: 작성 완료
-- 기준일: 2026-12-28
-- 최근 변경: 2026-12-28 PR #30 후속 코멘트 반영 — MVP RSS 수집 주기 초기값(애플리케이션 기동 1시간 후 첫 수집·이후 24시간 주기)과 수집한 뉴스의 기본 공개 상태(공개, `News.status = 1`) 확정을 MVP 범위 안내에 추가
+- 기준일: 2027-01-01
+- 최근 변경: 2027-01-01 구현 단계 신규 문서(`docs/04-implementation/development-environment.md`, `project-setup-guide.md`)를 문서 목록에 반영
 
 개발자 및 IT 종사자를 위한 IT 뉴스 큐레이션 서비스입니다. RSS로 수집한 IT 뉴스를 주제별로 제공하는 것을 MVP로 추진합니다.
 
@@ -30,7 +30,7 @@
 | [`docs/01-planning/`](docs/01-planning/) | [프로젝트 개요](docs/01-planning/project-overview.md), [목표 및 범위](docs/01-planning/project-scope.md), [디렉터리 구조](docs/01-planning/directory-structure.md) |
 | [`docs/02-analysis/`](docs/02-analysis/) | [요구사항 정의서](docs/02-analysis/requirements-specification.md), [액터 정의서](docs/02-analysis/actor-definition.md), [유스케이스 목록서](docs/02-analysis/use-case-list.md), [유스케이스 상세 명세서](docs/02-analysis/use-case-specification.md), [4단계(커뮤니티) 유스케이스](docs/02-analysis/deferred-features-use-case.md), [문서 불일치 검토 매트릭스](docs/02-analysis/requirements-comparison.md) |
 | [`docs/03-design/`](docs/03-design/) | [아키텍처](docs/03-design/architecture.md) (작성 중), [데이터베이스 설계서](docs/03-design/database-design.md) (작성 중), [API 명세서](docs/03-design/api-specification.md) (작성 중), [클래스 설계서](docs/03-design/class-design.md) (작성 중) |
-| [`docs/04-implementation/`](docs/04-implementation/) | 구현 단계 산출물 (예정) |
+| [`docs/04-implementation/`](docs/04-implementation/) | [개발 환경 구성서](docs/04-implementation/development-environment.md) (작성 중), [프로젝트 설정 가이드](docs/04-implementation/project-setup-guide.md) (작성 예정) |
 | [`docs/05-testing/`](docs/05-testing/) | 테스트 산출물 (예정) |
 | [`docs/06-deployment/`](docs/06-deployment/) | 배포·운영 산출물 (작성 예정) |
 
