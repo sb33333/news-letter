@@ -1,14 +1,6 @@
 spring:
   application:
     name: devletter
-  datasource:
-    driver-class-name: org.h2.Driver
-    jdbc-url: jdbc:h2:mem:testdb
-    username: sa
-    password:
-
-
-  h2:
-    console:
-      enabled:  true
-      path: /h2-console
+  profiles:
+    # 기본 활성 프로파일은 local 이며, dev/prod 는 SPRING_PROFILES_ACTIVE 환경변수 등으로 지정한다.
+    active: local

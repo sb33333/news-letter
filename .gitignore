@@ -1,5 +1,8 @@
 docs/reports
 
+### Environment ###
+.env
+
 HELP.md
 .gradle
 build/
